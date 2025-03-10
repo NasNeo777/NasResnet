@@ -18,7 +18,7 @@ class Work2Model(nn.Module):
         down_sample2 = nn.Conv2d(16, 32, kernel_size=1, stride=1, padding=0, bias=False)
         self.block = nn.Sequential(
             BasicBlock(1, 16, down_sample=down_sample),
-            BasicBlock(16, 32,down_sample=down_sample2 ),
+            BasicBlock(16, 32, down_sample=down_sample2),
             BasicBlock(32, 32, ),
             BasicBlock(32, 32, ),
 
