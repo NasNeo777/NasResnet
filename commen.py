@@ -24,3 +24,11 @@ class BasicBlock(nn.Module):
         out = out + identify
         out = self.relu(out)
         return out
+
+
+if __name__ == '__main__':
+    random_img = torch.randn((3, 3, 244, 244))
+    block = BasicBlock(3, 3)
+    block.train()
+    out = block(random_img)
+    print(out.size())
