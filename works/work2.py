@@ -52,7 +52,7 @@ def Run(isShort=True):
     model = Work2Model(isShort)
     model.to(dev)
     model = model.train()
-    epochs = 10
+    epochs = 1
     optimizer = SGD(model.parameters(), lr=0.005)
     loss_fn = nn.CrossEntropyLoss()
     train_loader, test_loader = load_MNIST_data("../datas/mnist")
