@@ -12,15 +12,15 @@ from model.common import BasicBlock
 
 
 class Work2Model(nn.Module):
-    def __init__(self):
+    def __init__(self, isShort):
         super(Work2Model, self).__init__()
         down_sample = nn.Conv2d(1, 16, kernel_size=1, stride=1, padding=0, bias=False)
         down_sample2 = nn.Conv2d(16, 32, kernel_size=1, stride=1, padding=0, bias=False)
         self.block = nn.Sequential(
-            BasicBlock(1, 16, down_sample=down_sample),
-            BasicBlock(16, 32, down_sample=down_sample2),
-            BasicBlock(32, 32, ),
-            BasicBlock(32, 32, ),
+            BasicBlock(1, 16, down_sample=down_sample, isShort=isShort),
+            BasicBlock(16, 32, down_sample=down_sample2, isShort=isShort),
+            BasicBlock(32, 32, isShort=isShort),
+            BasicBlock(32, 32, isShort=isShort),
 
         )
         self.ada_pool = nn.AdaptiveAvgPool2d((1, 1))
@@ -34,9 +34,9 @@ class Work2Model(nn.Module):
         return out
 
 
-def Run():
+def Run(isShort=True):
     dev = nas_device
-    model = Work2Model()
+    model = Work2Model(isShort)
     model.to(dev)
     model = model.train()
     epochs = 10
@@ -72,7 +72,5 @@ def Run():
 
 
 if __name__ == '__main__':
-    OPEN_SHORT = True
-    Run()
-    OPEN_SHORT = False
-    Run()
+    Run(True)
+    Run(False)
