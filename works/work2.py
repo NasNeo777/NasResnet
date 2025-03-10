@@ -20,3 +20,4 @@ class Work2Model(nn.Module):
 
 if __name__ == '__main__':
     model = Work2Model()
+    epochs = 10
