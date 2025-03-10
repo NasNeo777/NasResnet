@@ -22,14 +22,15 @@ class Work2Model(nn.Module):
     def forward(self, x):
         out = self.block(x)
         out = self.ada_pool(out)
-        out = torch.flatten(out,1)
+        out = torch.flatten(out, 1)
         out = self.fc(out)
         return out
 
 
 if __name__ == '__main__':
+    dev = nas_device
     model = Work2Model()
-    model.to(nas_device)
+    model.to(dev)
     model = model.train()
     epochs = 10
     optimizer = SGD(model.parameters(), lr=0.01)
@@ -39,11 +40,14 @@ if __name__ == '__main__':
         datas_loader = tqdm.tqdm(train_loader)
         for datas in datas_loader:
             img, label = datas
-            img = img.to(nas_device)
-            label = label.to(nas_device)
+            img = img.to(dev)
+            label = label.to(dev)
             optimizer.zero_grad()
             out = model(img)
             loss = loss_fn(out, label)
+            datas_loader.set_postfix({
+                "Loss": f"{loss.item():.6f}",
+            }, refresh=True)
             loss.backward()
             optimizer.step()
     if not os.path.exists("models"):
