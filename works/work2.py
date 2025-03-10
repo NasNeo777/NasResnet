@@ -32,7 +32,7 @@ if __name__ == '__main__':
     model = Work2Model()
     model.to(dev)
     model = model.train()
-    epochs = 10
+    epochs = 4
     optimizer = SGD(model.parameters(), lr=0.01)
     loss_fn = nn.CrossEntropyLoss()
     train_loader, test_loader = load_MNIST_data("../datas/mnist")
@@ -53,7 +53,7 @@ if __name__ == '__main__':
     if not os.path.exists("models"):
         os.makedirs("models")
 
-    torch.save(model.state_dict(), "models/work1.pth")
+    torch.save(model.state_dict(), "models/work2.pth")
     # 绘制参数梯度范数的直方图
     grad_norms = [p.grad.norm().item() for p in model.parameters() if p.grad is not None]
     plt.hist(grad_norms, bins=50, alpha=0.75)
