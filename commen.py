@@ -28,7 +28,8 @@ class BasicBlock(nn.Module):
 
 if __name__ == '__main__':
     random_img = torch.randn((3, 3, 244, 244))
-    block = BasicBlock(3, 3)
+    down_sample = nn.Conv2d(3, 64, kernel_size=1, stride=1, padding=0, bias=False)
+    block = BasicBlock(3, 64, down_sample=down_sample)
     block.train()
     out = block(random_img)
     print(out.size())
