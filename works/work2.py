@@ -1,5 +1,13 @@
-from torch import nn
+import os.path
 
+import torch
+import tqdm
+from matplotlib import pyplot as plt
+from torch import nn
+from torch.optim import SGD
+
+from config.nas_dev import nas_device
+from datas.load_data import load_MNIST_data
 from model.common import BasicBlock
 
 
@@ -9,7 +17,7 @@ class Work2Model(nn.Module):
         down_sample = nn.Conv2d(3, 64, kernel_size=1, stride=1, padding=0, bias=False)
         self.block = BasicBlock(3, 64, down_sample=down_sample)
         self.ada_pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(64, 2)
+        self.fc = nn.Linear(64, 10)
 
     def forward(self, x):
         out = self.block(x)
@@ -20,4 +28,32 @@ class Work2Model(nn.Module):
 
 if __name__ == '__main__':
     model = Work2Model()
+    model.to(nas_device)
+    model = model.train()
     epochs = 10
+    optimizer = SGD(model.parameters(), lr=0.01)
+    loss_fn = nn.CrossEntropyLoss()
+    train_loader, test_loader = load_MNIST_data("../datas/mnist")
+    for epoch in range(epochs):
+        datas_loader = tqdm.tqdm(train_loader)
+        for datas in datas_loader:
+            img, label = datas
+            img = img.to(nas_device)
+            label = label.to(nas_device)
+            optimizer.zero_grad()
+            out = model(img)
+            loss = loss_fn(out, label)
+            loss.backward()
+            optimizer.step()
+    if not os.path.exists("models"):
+        os.makedirs("models")
+
+    torch.save(model.state_dict(), "models/work1.pth")
+    # 绘制参数梯度范数的直方图
+    grad_norms = [p.grad.norm().item() for p in model.parameters() if p.grad is not None]
+    plt.hist(grad_norms, bins=50, alpha=0.75)
+    plt.xlabel("Gradient Norm")
+    plt.ylabel("Frequency")
+    plt.title("Distribution of Gradient Norms")
+    plt.grid(True)
+    plt.show()
