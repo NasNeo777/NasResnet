@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 class BasicBlock(nn.Module):
-    def __init__(self, in_channel, out_channel, stride=1, down_sample=None):
+    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True):
         super(BasicBlock, self).__init__()
         self.conv1 = nn.Conv2d(in_channel, out_channel, kernel_size=3, stride=stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm2d(out_channel)
@@ -11,6 +11,7 @@ class BasicBlock(nn.Module):
         self.bn2 = nn.BatchNorm2d(out_channel)
         self.relu = nn.ReLU()
         self.down_sample = down_sample
+        self.isShort = isShort
 
     def forward(self, x):
         identify = x
@@ -19,9 +20,10 @@ class BasicBlock(nn.Module):
         out = self.relu(out)
         out = self.conv2(out)
         out = self.bn2(out)
-        if self.down_sample:
-            identify = self.down_sample(identify)
-        out = out + identify
+        if self.isShort:
+            if self.down_sample:
+                identify = self.down_sample(identify)
+            out = out + identify
         out = self.relu(out)
         return out
 
