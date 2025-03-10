@@ -16,10 +16,23 @@ class Work2Model(nn.Module):
         super(Work2Model, self).__init__()
         down_sample = nn.Conv2d(1, 16, kernel_size=1, stride=1, padding=0, bias=False)
         down_sample2 = nn.Conv2d(16, 32, kernel_size=1, stride=1, padding=0, bias=False)
+        down_sample3 = nn.Conv2d(32, 64, kernel_size=1, stride=1, padding=0, bias=False)
+        down_sample4 = nn.Conv2d(64, 32, kernel_size=1, stride=1, padding=0, bias=False)
         self.block = nn.Sequential(
             BasicBlock(1, 16, down_sample=down_sample, isShort=isShort),
             BasicBlock(16, 32, down_sample=down_sample2, isShort=isShort),
-            BasicBlock(32, 32, isShort=isShort),
+            BasicBlock(32, 64, isShort=isShort, down_sample=down_sample3),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 32, isShort=isShort, down_sample=down_sample4),
             BasicBlock(32, 32, isShort=isShort),
 
         )
