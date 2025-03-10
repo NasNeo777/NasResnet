@@ -34,12 +34,12 @@ class Work2Model(nn.Module):
         return out
 
 
-if __name__ == '__main__':
+def Run():
     dev = nas_device
     model = Work2Model()
     model.to(dev)
     model = model.train()
-    epochs = 4
+    epochs = 10
     optimizer = SGD(model.parameters(), lr=0.005)
     loss_fn = nn.CrossEntropyLoss()
     train_loader, test_loader = load_MNIST_data("../datas/mnist")
@@ -60,7 +60,7 @@ if __name__ == '__main__':
     if not os.path.exists("models"):
         os.makedirs("models")
 
-    torch.save(model.state_dict(), "models/work2.pth")
+    # torch.save(model.state_dict(), "models/work2.pth")
     # 绘制参数梯度范数的直方图
     grad_norms = [p.grad.norm().item() for p in model.parameters() if p.grad is not None]
     plt.hist(grad_norms, bins=50, alpha=0.75)
@@ -69,3 +69,10 @@ if __name__ == '__main__':
     plt.title("Distribution of Gradient Norms")
     plt.grid(True)
     plt.show()
+
+
+if __name__ == '__main__':
+    OPEN_SHORT = True
+    Run()
+    OPEN_SHORT = False
+    Run()
