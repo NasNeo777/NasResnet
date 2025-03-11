@@ -9,7 +9,7 @@ from torch import nn
 from torch.optim.lr_scheduler import StepLR
 
 from config.nas_dev import getDev
-from datas.load_data import load_cf_data
+from datas.load_data import load_cf_data, load_imagenet100_data
 from model.resnet_18 import ResNet18Model
 
 
@@ -46,7 +46,7 @@ def Run(name="res_net_18"):
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)  # 学习率衰减
     loss_fn = nn.CrossEntropyLoss()
 
-    train_loader, test_loader = load_cf_data("../datas/cf10")
+    train_loader, test_loader = load_imagenet100_data()
 
     # 记录 Loss
     loss_list = []
