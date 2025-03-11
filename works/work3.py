@@ -73,6 +73,8 @@ def Run(isShort=True):
 
     # 记录 Loss
     loss_list = []
+    accuracy_list = []
+    test_loss_list = []
 
     for epoch in range(epochs):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
@@ -90,6 +92,8 @@ def Run(isShort=True):
             loss_list.append(loss.item())
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
         accuracy, test_loss = evaluate(model, test_loader, dev)
+        accuracy_list.append(accuracy)
+        test_loss_list.append(test_loss)
         print(f"Test Accuracy: {accuracy * 100:.2f}%")
         print(f"Test Loss: {test_loss:.6f}")
         # 更新学习率
@@ -108,7 +112,26 @@ def Run(isShort=True):
     plt.grid()
     plt.savefig("models/loss_curve.png")
     plt.show()
-
+    # 绘制准确率曲线
+    plt.figure(figsize=(8, 5))
+    plt.plot(epochs, accuracy_list, marker='o', linestyle='-', label="Test Accuracy")
+    plt.xlabel("Epoch")
+    plt.ylabel("Accuracy")
+    plt.title("Test Accuracy Curve")
+    plt.grid()
+    plt.legend()
+    plt.savefig("models/accuracy_curve.png")
+    plt.show()
+    # 绘制测试损失曲线
+    plt.figure(figsize=(8, 5))
+    plt.plot(epochs, test_loss_list, marker='o', linestyle='-', label="Test loss")
+    plt.xlabel("Epoch")
+    plt.ylabel("Test loss")
+    plt.title("Test loss Curve")
+    plt.grid()
+    plt.legend()
+    plt.savefig("models/test_loss_curve.png")
+    plt.show()
 
 if __name__ == '__main__':
     Run()
