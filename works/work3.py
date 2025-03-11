@@ -42,7 +42,7 @@ def Run(isShort=True):
     model.train()
 
     epochs = 3
-    lr = 1e-3  # 调整学习率
+    lr = 1e-2  # 调整学习率
     optimizer = optim.AdamW(model.parameters(), lr=lr)
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)  # 学习率衰减
     loss_fn = nn.CrossEntropyLoss()
@@ -53,7 +53,6 @@ def Run(isShort=True):
     loss_list = []
 
     for epoch in range(epochs):
-        epoch_loss = 0
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
 
         for datas in datas_loader:
@@ -66,8 +65,6 @@ def Run(isShort=True):
             loss.backward()
             optimizer.step()
 
-            # 记录 Loss
-            epoch_loss += loss.item()
             loss_list.append(loss.item())
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
 
