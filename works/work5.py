@@ -34,7 +34,7 @@ def evaluate(model, test_loader, device, loss_fn):
     return accuracy, avg_loss
 
 
-def Run(name="res_net_18"):
+def Run18(name="res_net_18"):
     seed = 127
     torch.manual_seed(seed)
     np.random.seed(seed)
@@ -110,4 +110,4 @@ def Run(name="res_net_18"):
 
 
 if __name__ == '__main__':
-    Run()
+    Run18()
