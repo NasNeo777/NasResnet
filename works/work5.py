@@ -4,14 +4,12 @@ import os.path
 import torch
 import tqdm
 from matplotlib import pyplot as plt
-from torch import nn, optim
+from torch import optim
 from torch import nn
-from torch.optim import SGD, AdamW
 from torch.optim.lr_scheduler import StepLR
 
 from config.nas_dev import getDev
-from datas.load_data import load_MNIST_data, load_cf_data
-from model.common import BasicBlock
+from datas.load_data import load_cf_data
 from model.resnet_18 import ResNet18Model
 
 
