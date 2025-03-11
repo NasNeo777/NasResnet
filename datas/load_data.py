@@ -223,16 +223,21 @@ def load_imagenet100_data(batch_size=64, resize=(224, 224), data_dir='/root/auto
 
     return trainloader, valloader
 
-def load_imagenet_data(batch_size=64, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet' ):
+def load_imagenet_data(batch_size=64, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet/train', val_split=0.2 ):
     # 定义数据预处理
     transform = transforms.Compose([
         transforms.Resize(resize),
         transforms.ToTensor(),
     ])
 
-    # 加载数据集
-    trainset = torchvision.datasets.ImageFolder(root=f'{data_dir}/train', transform=transform)
-    valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/val', transform=transform)
+    full_dataset = torchvision.datasets.ImageFolder(root=f'{data_dir}', transform=transform)
+
+    # 计算验证集大小
+    val_size = int(len(full_dataset) * val_split)
+    train_size = len(full_dataset) - val_size
+
+    # 先打乱并分割数据集为训练集和验证集
+    trainset, valset = random_split(full_dataset, [train_size, val_size])
 
 
 
