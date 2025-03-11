@@ -1,23 +1,21 @@
 import json
-import os.path
-
+import os
 import torch
 import tqdm
-from matplotlib import pyplot as plt
-from torch import optim
-from torch import nn
+from torch import optim, nn
 from torch.optim.lr_scheduler import StepLR
+from torch.utils.tensorboard import SummaryWriter
+from matplotlib import pyplot as plt
 
 from config.nas_dev import getDev
-from datas.load_data import  load_imagenet_data
+from datas.load_data import load_imagenet_data
 from model.resnet_18 import ResNet18Model
 
 
-def evaluate(model, test_loader, device):
+def evaluate(model, test_loader, device, loss_fn):
     model.eval()
     correct = 0
     total = 0
-    loss_fn = nn.CrossEntropyLoss()
     test_loss = 0
 
     with torch.no_grad():
@@ -41,22 +39,25 @@ def Run(name="res_net_18"):
     model.train()
 
     epochs = 10
-    lr = 1e-2  # 调整学习率
+    lr = 1e-2
     optimizer = optim.AdamW(model.parameters(), lr=lr)
-    scheduler = StepLR(optimizer, step_size=1, gamma=0.7)  # 学习率衰减
+    scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
     loss_fn = nn.CrossEntropyLoss()
 
     train_loader, test_loader = load_imagenet_data()
 
-    # 记录 Loss
+    # TensorBoard 记录器
+    writer = SummaryWriter(log_dir=f"runs/{name}")
+
     loss_list = []
     accuracy_list = []
     test_loss_list = []
 
     for epoch in range(epochs):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
+        epoch_loss = 0
 
-        for datas in datas_loader:
+        for step, datas in enumerate(datas_loader):
             img, label = datas
             img, label = img.to(dev), label.to(dev)
 
@@ -67,52 +68,33 @@ def Run(name="res_net_18"):
             optimizer.step()
 
             loss_list.append(loss.item())
+            epoch_loss += loss.item()
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
-        accuracy, test_loss = evaluate(model, test_loader, dev)
+
+            # 记录 loss 到 TensorBoard
+            writer.add_scalar("Train/Loss", loss.item(), epoch * len(train_loader) + step)
+
+        accuracy, test_loss = evaluate(model, test_loader, dev, loss_fn)
         accuracy_list.append(accuracy)
         test_loss_list.append(test_loss)
-        print(f"Test Accuracy: {accuracy * 100:.2f}%")
-        print(f"Test Loss: {test_loss:.6f}")
+
+        print(f"Epoch {epoch + 1}: Test Accuracy: {accuracy * 100:.2f}% | Test Loss: {test_loss:.6f}")
+
+        # 记录准确率和测试损失到 TensorBoard
+        writer.add_scalar("Test/Accuracy", accuracy, epoch)
+        writer.add_scalar("Test/Loss", test_loss, epoch)
+        writer.add_scalar("Learning Rate", scheduler.get_last_lr()[0], epoch)
+
         # 更新学习率
         scheduler.step()
+
+    writer.close()
 
     # 训练结束后保存模型
     os.makedirs("models", exist_ok=True)
     torch.save(model.state_dict(), "models/work3.pth")
 
-    # 绘制 Loss 曲线
-    plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(loss_list) + 1), loss_list, marker='o', linestyle='-', color='b', label="Training Loss")
-    plt.xlabel("Epoch")
-    plt.ylabel("Loss")
-    plt.title("Training Loss Curve")
-    plt.grid()
-    plt.legend()
-    plt.savefig("models/loss_curve.png")
-    plt.show()
-
-    # 绘制准确率曲线
-    plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(accuracy_list) + 1), accuracy_list, marker='s', linestyle='-', color='r',
-             label="Test Accuracy")
-    plt.xlabel("Epoch")
-    plt.ylabel("Accuracy")
-    plt.title("Test Accuracy Curve")
-    plt.grid()
-    plt.legend()
-    plt.savefig("models/accuracy_curve.png")
-    plt.show()
-
-    # 绘制测试损失曲线
-    plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(test_loss_list) + 1), test_loss_list, marker='^', linestyle='-', color='g', label="Test Loss")
-    plt.xlabel("Epoch")
-    plt.ylabel("Test Loss")
-    plt.title("Test Loss Curve")
-    plt.grid()
-    plt.legend()
-    plt.savefig("models/test_loss_curve.png")
-    plt.show()
+    # 保存 loss 和 accuracy 数据
     with open(f"models/{name}_loss.json", "w") as loss_json_file:
         json.dump(loss_list, loss_json_file, indent=4)
     with open(f"models/{name}_acc.json", "w") as acc_json_file:
