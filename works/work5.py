@@ -6,7 +6,7 @@ from torch import optim, nn
 from torch.optim.lr_scheduler import StepLR
 from torch.utils.tensorboard import SummaryWriter
 from matplotlib import pyplot as plt
-
+import numpy as np
 from config.nas_dev import getDev
 from datas.load_data import load_imagenet_data
 from model.resnet_18 import ResNetModel
