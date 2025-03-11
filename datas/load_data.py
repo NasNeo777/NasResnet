@@ -232,7 +232,7 @@ def load_imagenet_data(batch_size=64, resize=(224, 224), data_dir='/root/autodl-
 
     # 加载数据集
     trainset = torchvision.datasets.ImageFolder(root=f'{data_dir}/train', transform=transform)
-    valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/', transform=transform)
+    valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/val', transform=transform)
 
 
 
