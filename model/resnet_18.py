@@ -58,3 +58,4 @@ if __name__ == '__main__':
     model.train()
     out = model(img)
     print(out.size())
+    torch.save(model, 'resnet_18.pth')
