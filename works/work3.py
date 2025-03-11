@@ -36,12 +36,34 @@ class Work3Model(nn.Module):
         return out
 
 
+def evaluate(model, test_loader, device):
+    model.eval()
+    correct = 0
+    total = 0
+    loss_fn = nn.CrossEntropyLoss()
+    test_loss = 0
+
+    with torch.no_grad():
+        for imgs, labels in test_loader:
+            imgs, labels = imgs.to(device), labels.to(device)
+            outputs = model(imgs)
+            loss = loss_fn(outputs, labels)
+            test_loss += loss.item()
+            _, predicted = torch.max(outputs, 1)
+            correct += (predicted == labels).sum().item()
+            total += labels.size(0)
+
+    accuracy = correct / total
+    avg_loss = test_loss / len(test_loader)
+    return accuracy, avg_loss
+
+
 def Run(isShort=True):
     dev = getDev()
     model = Work3Model(isShort).to(dev)
     model.train()
 
-    epochs = 3
+    epochs = 10
     lr = 1e-2  # 调整学习率
     optimizer = optim.AdamW(model.parameters(), lr=lr)
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)  # 学习率衰减
@@ -67,7 +89,9 @@ def Run(isShort=True):
 
             loss_list.append(loss.item())
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
-
+        accuracy, test_loss = evaluate(model, test_loader, dev)
+        print(f"Test Accuracy: {accuracy * 100:.2f}%")
+        print(f"Test Loss: {test_loss:.6f}")
         # 更新学习率
         scheduler.step()
 
