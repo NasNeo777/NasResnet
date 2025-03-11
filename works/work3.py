@@ -61,7 +61,7 @@ def evaluate(model, test_loader, device):
 
 def Run(isShort=True, relu=nn.ReLU(), name="relu"):
     dev = getDev()
-    model = Work3Model(isShort).to(dev)
+    model = Work3Model(isShort,relu=relu).to(dev)
     model.train()
 
     epochs = 10
@@ -146,6 +146,7 @@ def Run(isShort=True, relu=nn.ReLU(), name="relu"):
 
 
 if __name__ == '__main__':
-    Run()
     Run(relu=nn.LeakyReLU(),name="leaky_relu")
     Run(relu=nn.Hardswish(),name="hardswish")
+    Run()
+
