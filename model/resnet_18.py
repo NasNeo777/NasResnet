@@ -2,11 +2,13 @@ import torch
 from torch import nn
 
 from model.common import BasicBlock
-
+from torchinfo import summary
 
 class ResNetModel(nn.Module):
-    def __init__(self, number_cls=10):
+    def __init__(self, number_cls=10, layers=None):
         super(ResNetModel, self).__init__()
+        if layers is None:
+            layers = [3, 4, 6, 3]
         self.number_cls = number_cls
         self.conv1 = nn.Sequential(
             nn.Conv2d(3, 64, 7, 2, 3, bias=False),
@@ -16,12 +18,12 @@ class ResNetModel(nn.Module):
         )
         self.conv_2x = nn.Sequential(
             nn.MaxPool2d(3, 2, 1),
-            self._build_layer(64, 64, is_down_sample=False, repeat=3),
+            self._build_layer(64, 64, is_down_sample=False, repeat=layers[0]),
 
         )
-        self.conv_3x = self._build_layer(64, 128, repeat=4)
-        self.conv_4x = self._build_layer(128, 256, repeat=6)
-        self.conv_5x = self._build_layer(256, 512, repeat=3)
+        self.conv_3x = self._build_layer(64, 128, repeat=layers[1])
+        self.conv_4x = self._build_layer(128, 256, repeat=layers[2])
+        self.conv_5x = self._build_layer(256, 512, repeat=layers[3])
         self.adv = nn.AdaptiveAvgPool2d((1, 1))
         self.fc = nn.Linear(512, self.number_cls)
 
@@ -46,18 +48,19 @@ class ResNetModel(nn.Module):
                 nn.BatchNorm2d(out_channel)
             )
             stride = 2
-        tail = BasicBlock(out_channel, out_channel, 1, None)
-        tail = [tail for _ in range((repeat - 1) * 2)]
+
+        tails = [BasicBlock(out_channel, out_channel, 1, None) for _ in range((repeat - 1) * 2)]
         return nn.Sequential(
             BasicBlock(in_channel, out_channel, stride, down_sample=down_sample),
             BasicBlock(out_channel, out_channel, 1, None),
-            *tail
+            *tails
         )
 
 
 if __name__ == '__main__':
     img = torch.randn((3, 3, 224, 224))
-    model = ResNetModel()
+    model = ResNetModel( )
     model.train()
     out = model(img)
     print(out.size())
+    summary(model, input_size=(3, 3, 224, 224))

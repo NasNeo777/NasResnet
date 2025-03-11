@@ -35,7 +35,8 @@ def evaluate(model, test_loader, device, loss_fn):
 
 def Run(name="res_net_18"):
     dev = getDev()
-    model = ResNetModel(number_cls=1000).to(dev)
+    model = ResNetModel(number_cls=1000, layers=[2, 2, 2, 2]).to(dev)
+    # model = ResNetModel(number_cls=1000 ).to(dev)
     model.train()
 
     epochs = 10
