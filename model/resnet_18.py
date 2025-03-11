@@ -35,7 +35,7 @@ class ResNet18Model(nn.Module):
         out = self.fc(out)
         return out
 
-    def _build_layer(self, in_channel, out_channel, is_down_sample=True):
+    def _build_layer(self, in_channel, out_channel, is_down_sample=True, repeat=2):
         down_sample = None
         stride = 1
         if is_down_sample:
@@ -44,11 +44,13 @@ class ResNet18Model(nn.Module):
                 nn.BatchNorm2d(out_channel)
             )
             stride = 2
+        tail = [BasicBlock(out_channel, out_channel, 1, None),
+                BasicBlock(out_channel, out_channel, 1, None), ]
+        tail = [tail for _ in range(repeat - 1)]
         return nn.Sequential(
             BasicBlock(in_channel, out_channel, stride, down_sample=down_sample),
             BasicBlock(out_channel, out_channel, 1, None),
-            BasicBlock(out_channel, out_channel, 1, None),
-            BasicBlock(out_channel, out_channel, 1, None),
+            *tail
         )
 
 
@@ -58,4 +60,3 @@ if __name__ == '__main__':
     model.train()
     out = model(img)
     print(out.size())
-    torch.save(model, 'resnet_18.pth')
