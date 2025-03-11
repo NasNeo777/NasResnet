@@ -45,7 +45,7 @@ def Run18(name="res_net_18"):
     model.train()
 
     epochs = 10
-    optimizer = optim.SGD(model.parameters(), lr=0.1, momentum=0.9, weight_decay=0.0001)
+    optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9, weight_decay=0.0001)
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
     loss_fn = nn.CrossEntropyLoss()
 
