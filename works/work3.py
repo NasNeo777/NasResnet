@@ -8,7 +8,7 @@ from torch import nn
 from torch.optim import SGD, AdamW
 from torch.optim.lr_scheduler import StepLR
 
-from config.nas_dev import nas_device
+from config.nas_dev import getDev
 from datas.load_data import load_MNIST_data, load_cf_data
 from model.common import BasicBlock
 
@@ -37,7 +37,7 @@ class Work3Model(nn.Module):
 
 
 def Run(isShort=True):
-    dev = nas_device
+    dev = getDev()
     model = Work3Model(isShort).to(dev)
     model.train()
 
@@ -68,11 +68,8 @@ def Run(isShort=True):
 
             # 记录 Loss
             epoch_loss += loss.item()
+            loss_list.append(loss.item())
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
-
-        # 计算并存储平均 Loss
-        avg_loss = epoch_loss / len(train_loader)
-        loss_list.append(avg_loss)
 
         # 更新学习率
         scheduler.step()
@@ -83,7 +80,7 @@ def Run(isShort=True):
 
     # 绘制 Loss 曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(range(1, epochs + 1), loss_list, marker='o', linestyle='-')
+    plt.plot(range(1, len(loss_list) + 1), loss_list, marker='o', linestyle='-')
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.title("Training Loss Curve")

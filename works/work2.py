@@ -7,7 +7,7 @@ from torch import nn
 from torch import nn
 from torch.optim import SGD, AdamW
 
-from config.nas_dev import nas_device
+from config.nas_dev import getDev
 from datas.load_data import load_MNIST_data
 from model.common import BasicBlock
 
@@ -63,7 +63,7 @@ class Work2Model(nn.Module):
 
 
 def Run(isShort=True):
-    dev = nas_device
+    dev = getDev()
     model = Work2Model(isShort)
     model.to(dev)
     model = model.train()
