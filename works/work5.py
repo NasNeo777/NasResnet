@@ -20,7 +20,7 @@ def evaluate(model, test_loader, device, loss_fn):
     test_loss = 0
 
     with torch.no_grad():
-        for imgs, labels in test_loader:
+        for imgs, labels in tqdm.tqdm(test_loader, desc="Evaluating"):
             imgs, labels = imgs.to(device), labels.to(device)
             outputs = model(imgs)
             loss = loss_fn(outputs, labels)
