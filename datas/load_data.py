@@ -223,6 +223,25 @@ def load_imagenet100_data(batch_size=64, resize=(224, 224), data_dir='/root/auto
 
     return trainloader, valloader
 
+def load_imagenet_data(batch_size=64, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet' ):
+    # 定义数据预处理
+    transform = transforms.Compose([
+        transforms.Resize(resize),
+        transforms.ToTensor(),
+    ])
+
+    # 加载数据集
+    trainset = torchvision.datasets.ImageFolder(root=f'{data_dir}/train', transform=transform)
+    valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/', transform=transform)
+
+
+
+    # 创建数据加载器
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True, num_workers=4)
+    valloader = torch.utils.data.DataLoader(valset, batch_size=batch_size, shuffle=False, num_workers=4)
+
+    return trainloader, valloader
+
 
 def load_imagenet1000_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet/train',
                            val_dir='/root/autodl-tmp/imagenet/val',
