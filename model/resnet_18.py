@@ -33,7 +33,6 @@ class ResNetModel(nn.Module):
         out = self.conv_3x(out)
         out = self.conv_4x(out)
         out = self.conv_5x(out)
-        print(out.size())
         out = self.adv(out)
         out = out.view(out.size(0), -1)
         out = self.fc(out)
