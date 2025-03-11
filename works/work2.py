@@ -4,7 +4,8 @@ import torch
 import tqdm
 from matplotlib import pyplot as plt
 from torch import nn
-from torch.optim import SGD
+from torch import nn
+from torch.optim import SGD, AdamW
 
 from config.nas_dev import nas_device
 from datas.load_data import load_MNIST_data
@@ -22,6 +23,20 @@ class Work2Model(nn.Module):
             BasicBlock(1, 16, down_sample=down_sample, isShort=isShort),
             BasicBlock(16, 32, down_sample=down_sample2, isShort=isShort),
             BasicBlock(32, 64, isShort=isShort, down_sample=down_sample3),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
+            BasicBlock(64, 64, isShort=isShort),
             BasicBlock(64, 64, isShort=isShort),
             BasicBlock(64, 64, isShort=isShort),
             BasicBlock(64, 64, isShort=isShort),
@@ -52,8 +67,8 @@ def Run(isShort=True):
     model = Work2Model(isShort)
     model.to(dev)
     model = model.train()
-    epochs = 1
-    optimizer = SGD(model.parameters(), lr=0.005)
+    epochs = 3
+    optimizer = AdamW(model.parameters(), lr=0.1)
     loss_fn = nn.CrossEntropyLoss()
     train_loader, test_loader = load_MNIST_data("../datas/mnist")
     for epoch in range(epochs):
@@ -75,6 +90,10 @@ def Run(isShort=True):
 
     # torch.save(model.state_dict(), "models/work2.pth")
     # 绘制参数梯度范数的直方图
+    for name, p in model.named_parameters():
+        if p.grad is not None:
+            print(f"{name}: {p.grad.norm().item()}")
+
     grad_norms = [p.grad.norm().item() for p in model.parameters() if p.grad is not None]
     plt.hist(grad_norms, bins=50, alpha=0.75)
     plt.xlabel("Gradient Norm")
