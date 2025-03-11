@@ -3,13 +3,13 @@ import torch.nn as nn
 
 
 class BasicBlock(nn.Module):
-    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True):
+    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True, relu=nn.ReLU()):
         super(BasicBlock, self).__init__()
         self.conv1 = nn.Conv2d(in_channel, out_channel, kernel_size=3, stride=stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm2d(out_channel)
         self.conv2 = nn.Conv2d(out_channel, out_channel, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn2 = nn.BatchNorm2d(out_channel)
-        self.relu = nn.ReLU()
+        self.relu = relu
         self.down_sample = down_sample
         self.isShort = isShort
 

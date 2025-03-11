@@ -1,3 +1,4 @@
+import json
 import os.path
 
 import torch
@@ -14,15 +15,15 @@ from model.common import BasicBlock
 
 
 class Work3Model(nn.Module):
-    def __init__(self, isShort):
+    def __init__(self, isShort, relu=nn.ReLU()):
         super(Work3Model, self).__init__()
         down_sample = nn.Conv2d(3, 16, kernel_size=1, stride=1, padding=0, bias=False)
         down_sample2 = nn.Conv2d(16, 32, kernel_size=1, stride=1, padding=0, bias=False)
         self.block = nn.Sequential(
-            BasicBlock(3, 16, down_sample=down_sample, isShort=isShort),
-            BasicBlock(16, 32, down_sample=down_sample2, isShort=isShort),
-            BasicBlock(32, 32, isShort=isShort),
-            BasicBlock(32, 32, isShort=isShort),
+            BasicBlock(3, 16, down_sample=down_sample, isShort=isShort, relu=relu),
+            BasicBlock(16, 32, down_sample=down_sample2, isShort=isShort, relu=relu),
+            BasicBlock(32, 32, isShort=isShort, relu=relu),
+            BasicBlock(32, 32, isShort=isShort, relu=relu),
 
         )
         self.adv_pool = nn.AdaptiveAvgPool2d((1, 1))
@@ -58,7 +59,7 @@ def evaluate(model, test_loader, device):
     return accuracy, avg_loss
 
 
-def Run(isShort=True):
+def Run(isShort=True, relu=nn.ReLU(), name="relu"):
     dev = getDev()
     model = Work3Model(isShort).to(dev)
     model.train()
@@ -103,7 +104,6 @@ def Run(isShort=True):
     os.makedirs("models", exist_ok=True)
     torch.save(model.state_dict(), "models/work3.pth")
 
-
     # 绘制 Loss 曲线
     plt.figure(figsize=(8, 5))
     plt.plot(range(1, len(loss_list) + 1), loss_list, marker='o', linestyle='-', color='b', label="Training Loss")
@@ -137,6 +137,15 @@ def Run(isShort=True):
     plt.legend()
     plt.savefig("models/test_loss_curve.png")
     plt.show()
+    with open(f"models/{name}_loss.json", "w") as loss_json_file:
+        json.dump(loss_list, loss_json_file, indent=4)
+    with open(f"models/{name}_acc.json", "w") as acc_json_file:
+        json.dump(accuracy_list, acc_json_file, indent=4)
+    with open(f"models/{name}_test_loss.json", "w") as test_loss_json_file:
+        json.dump(test_loss_list, test_loss_json_file, indent=4)
+
 
 if __name__ == '__main__':
     Run()
+    Run(relu=nn.LeakyReLU(),name="leaky_relu")
+    Run(relu=nn.Hardswish(),name="hardswish")
