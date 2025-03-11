@@ -37,7 +37,7 @@ def evaluate(model, test_loader, device):
 
 def Run(name="res_net_18"):
     dev = getDev()
-    model = ResNet18Model().to(dev)
+    model = ResNet18Model(number_cls=1000).to(dev)
     model.train()
 
     epochs = 10
