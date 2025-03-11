@@ -4,9 +4,9 @@ from torch import nn
 from model.common import BasicBlock
 
 
-class ResNet18Model(nn.Module):
+class ResNetModel(nn.Module):
     def __init__(self, number_cls=10):
-        super(ResNet18Model, self).__init__()
+        super(ResNetModel, self).__init__()
         self.number_cls = number_cls
         self.conv1 = nn.Sequential(
             nn.Conv2d(3, 64, 7, 2, 3, bias=False),
@@ -16,11 +16,12 @@ class ResNet18Model(nn.Module):
         )
         self.conv_2x = nn.Sequential(
             nn.MaxPool2d(3, 2, 1),
-            self._build_layer(64, 64, is_down_sample=False),
+            self._build_layer(64, 64, is_down_sample=False, repeat=3),
+
         )
-        self.conv_3x = self._build_layer(64, 128)
-        self.conv_4x = self._build_layer(128, 256)
-        self.conv_5x = self._build_layer(256, 512)
+        self.conv_3x = self._build_layer(64, 128, repeat=4)
+        self.conv_4x = self._build_layer(128, 256, repeat=6)
+        self.conv_5x = self._build_layer(256, 512, repeat=3)
         self.adv = nn.AdaptiveAvgPool2d((1, 1))
         self.fc = nn.Linear(512, self.number_cls)
 
@@ -30,6 +31,7 @@ class ResNet18Model(nn.Module):
         out = self.conv_3x(out)
         out = self.conv_4x(out)
         out = self.conv_5x(out)
+        print(out.size())
         out = self.adv(out)
         out = out.view(out.size(0), -1)
         out = self.fc(out)
@@ -44,9 +46,8 @@ class ResNet18Model(nn.Module):
                 nn.BatchNorm2d(out_channel)
             )
             stride = 2
-        tail = [BasicBlock(out_channel, out_channel, 1, None),
-                BasicBlock(out_channel, out_channel, 1, None), ]
-        tail = [tail for _ in range(repeat - 1)]
+        tail = BasicBlock(out_channel, out_channel, 1, None)
+        tail = [tail for _ in range((repeat - 1) * 2)]
         return nn.Sequential(
             BasicBlock(in_channel, out_channel, stride, down_sample=down_sample),
             BasicBlock(out_channel, out_channel, 1, None),
@@ -56,7 +57,7 @@ class ResNet18Model(nn.Module):
 
 if __name__ == '__main__':
     img = torch.randn((3, 3, 224, 224))
-    model = ResNet18Model()
+    model = ResNetModel()
     model.train()
     out = model(img)
     print(out.size())

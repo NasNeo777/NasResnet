@@ -9,7 +9,7 @@ from matplotlib import pyplot as plt
 
 from config.nas_dev import getDev
 from datas.load_data import load_imagenet_data
-from model.resnet_18 import ResNet18Model
+from model.resnet_18 import ResNetModel
 
 
 def evaluate(model, test_loader, device, loss_fn):
@@ -35,7 +35,7 @@ def evaluate(model, test_loader, device, loss_fn):
 
 def Run(name="res_net_18"):
     dev = getDev()
-    model = ResNet18Model(number_cls=1000).to(dev)
+    model = ResNetModel(number_cls=1000).to(dev)
     model.train()
 
     epochs = 10
