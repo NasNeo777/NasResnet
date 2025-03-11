@@ -53,7 +53,7 @@ def Run(name="res_net_18"):
     train_loader, test_loader = load_imagenet_data()
 
     # TensorBoard 记录器
-    writer = SummaryWriter(log_dir=f"runs/{name}")
+    writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}")
 
     loss_list = []
     accuracy_list = []
