@@ -40,12 +40,12 @@ def Run18(name="res_net_18"):
     np.random.seed(seed)
     random.seed(seed)
     dev = getDev()
-    model = ResNetModel(number_cls=1000, layers=[2, 2, 2, 2]).to(dev)
-    # model = ResNetModel(number_cls=1000 ).to(dev)
+    # model = ResNetModel(number_cls=1000, layers=[2, 2, 2, 2]).to(dev)
+    model = ResNetModel(number_cls=1000 ).to(dev)
     model.train()
 
     epochs = 10
-    lr = 1e-2
+    lr = 1e-3
     optimizer = optim.AdamW(model.parameters(), lr=lr)
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
     loss_fn = nn.CrossEntropyLoss()
