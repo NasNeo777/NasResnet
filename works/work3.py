@@ -103,18 +103,22 @@ def Run(isShort=True):
     os.makedirs("models", exist_ok=True)
     torch.save(model.state_dict(), "models/work3.pth")
 
+
     # 绘制 Loss 曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(loss_list) + 1), loss_list, marker='o', linestyle='-')
+    plt.plot(range(1, len(loss_list) + 1), loss_list, marker='o', linestyle='-', color='b', label="Training Loss")
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
     plt.title("Training Loss Curve")
     plt.grid()
+    plt.legend()
     plt.savefig("models/loss_curve.png")
     plt.show()
+
     # 绘制准确率曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(accuracy_list) + 1),  accuracy_list, marker='r', linestyle='-', label="Test Accuracy")
+    plt.plot(range(1, len(accuracy_list) + 1), accuracy_list, marker='s', linestyle='-', color='r',
+             label="Test Accuracy")
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.title("Test Accuracy Curve")
@@ -122,12 +126,13 @@ def Run(isShort=True):
     plt.legend()
     plt.savefig("models/accuracy_curve.png")
     plt.show()
+
     # 绘制测试损失曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(range(1, len(test_loss_list) + 1), test_loss_list, marker='g', linestyle='-', label="Test loss")
+    plt.plot(range(1, len(test_loss_list) + 1), test_loss_list, marker='^', linestyle='-', color='g', label="Test Loss")
     plt.xlabel("Epoch")
-    plt.ylabel("Test loss")
-    plt.title("Test loss Curve")
+    plt.ylabel("Test Loss")
+    plt.title("Test Loss Curve")
     plt.grid()
     plt.legend()
     plt.savefig("models/test_loss_curve.png")
