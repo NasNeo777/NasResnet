@@ -182,8 +182,7 @@ def load_MNIST_data(root='/root/autodl-tmp', batch_size=64, download=True, resiz
     return trainloader, testloader
 
 
-# 用torch加载MNIST数据集（直接交给GPT）
-def load_cf_data(batch_size=64, resize=(224, 224)):
+def load_cf_data(root='/root/autodl-tmp', batch_size=64, resize=(32, 32)):
     # 定义数据预处理
     transform = transforms.Compose([
         transforms.ToTensor(),
@@ -191,9 +190,9 @@ def load_cf_data(batch_size=64, resize=(224, 224)):
     ])
 
     # 加载训练集
-    cifar10_train = torchvision.datasets.CIFAR10(root='/root/autodl-tmp', train=True, download=True,
+    cifar10_train = torchvision.datasets.CIFAR10(root=root, train=True, download=True,
                                                  transform=transform)
-    cifar10_test = torchvision.datasets.CIFAR10(root='/root/autodl-tmp', train=False, download=True,
+    cifar10_test = torchvision.datasets.CIFAR10(root=root, train=False, download=True,
                                                 transform=transform)
     trainloader = torch.utils.data.DataLoader(cifar10_train, batch_size=batch_size, shuffle=True, num_workers=2)
     testloader = torch.utils.data.DataLoader(cifar10_test, batch_size=batch_size, shuffle=False, num_workers=2)
