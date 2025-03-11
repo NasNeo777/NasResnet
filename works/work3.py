@@ -114,7 +114,7 @@ def Run(isShort=True):
     plt.show()
     # 绘制准确率曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(epochs, accuracy_list, marker='o', linestyle='-', label="Test Accuracy")
+    plt.plot(range(1, len(test_loss_list) + 1),  accuracy_list, marker='r', linestyle='-', label="Test Accuracy")
     plt.xlabel("Epoch")
     plt.ylabel("Accuracy")
     plt.title("Test Accuracy Curve")
@@ -124,7 +124,7 @@ def Run(isShort=True):
     plt.show()
     # 绘制测试损失曲线
     plt.figure(figsize=(8, 5))
-    plt.plot(epochs, test_loss_list, marker='o', linestyle='-', label="Test loss")
+    plt.plot(range(1, len(test_loss_list) + 1), test_loss_list, marker='g', linestyle='-', label="Test loss")
     plt.xlabel("Epoch")
     plt.ylabel("Test loss")
     plt.title("Test loss Curve")
