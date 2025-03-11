@@ -45,9 +45,8 @@ def Run18(name="res_net_18"):
     model.train()
 
     epochs = 10
-    lr = 1e-3
-    optimizer = optim.AdamW(model.parameters(), lr=lr)
-    scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
+    optimizer = optim.SGD(model.parameters(), lr=0.1, momentum=0.9, weight_decay=0.0001)
+    scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=200000, gamma=0.1)
     loss_fn = nn.CrossEntropyLoss()
 
     train_loader, test_loader = load_imagenet_data()
