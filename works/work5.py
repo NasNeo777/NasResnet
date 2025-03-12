@@ -35,7 +35,7 @@ def evaluate(model, test_loader, device, loss_fn):
 
 
 def Run18(name="res_net_18"):
-    seed = 127
+    seed = 42
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
