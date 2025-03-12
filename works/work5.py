@@ -35,9 +35,11 @@ def evaluate(model, test_loader, device, loss_fn):
 
 
 def Run18(name="res_net_18"):
-    seed = 42
+    seed = 777
     print("Random Seed: ", seed)
     torch.manual_seed(seed)
+    torch.cuda.manual_seed(seed)  # 如果用 GPU
+    torch.cuda.manual_seed_all(seed)  # 多 GPU 训练
     np.random.seed(seed)
     random.seed(seed)
     dev = getDev()
@@ -48,26 +50,29 @@ def Run18(name="res_net_18"):
     # if os.path.exists("models/work3.pth"):
     #     model.load_state_dict(torch.load("models/work3.pth"))
     epochs = 150
-    optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9, weight_decay=0.0001)
+    warmup_epochs = 10
+    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
+    batch_size = 128  # 修改成你实际的 Batch Size
+    adjusted_lr = base_lr * (batch_size / 256)  # 按比例调整学习率
 
-    # 定义 Warmup 逻辑（前 10 个 epoch 逐步增大学习率）
+    optimizer = optim.SGD(model.parameters(), lr=adjusted_lr, momentum=0.9, weight_decay=1e-4)
+
+    # Warmup 逻辑（前 10 epoch 线性增加学习率）
     def warmup(epoch):
-        if epoch < 10:
-            return epoch / 10  # 逐步增加到 1 倍初始 lr
+        if epoch < warmup_epochs:
+            return (epoch + 1) / warmup_epochs  # 线性增长
         else:
-            return 1
+            return 1  # 过了 warmup 阶段，恢复正常 lr
 
-    # 先使用 Warmup
-    warmup_scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warmup)
-
-    # 在 Warmup 之后，切换到 CosineAnnealingLR
+    # 余弦退火学习率调度器
     cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=50, eta_min=1e-6)
 
-    # 组合调度器
+    # 组合调度器（前 10 epoch 使用 Warmup，之后用 Cosine Annealing）
     scheduler = torch.optim.lr_scheduler.SequentialLR(
-        optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[10]
+        optimizer,
+        schedulers=[torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warmup), cosine_scheduler],
+        milestones=[warmup_epochs]
     )
-
     loss_fn = nn.CrossEntropyLoss()
 
     train_loader, test_loader = load_imagenet_data()
