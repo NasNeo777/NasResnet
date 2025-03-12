@@ -41,11 +41,13 @@ def Run18(name="res_net_18"):
     random.seed(seed)
     dev = getDev()
     # model = ResNetModel(number_cls=1000, layers=[2, 2, 2, 2]).to(dev)
-    model = ResNetModel(number_cls=1000 ).to(dev)
+    model = ResNetModel(number_cls=1000).to(dev)
     model.train()
-
-    epochs = 10
-    optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9, weight_decay=0.0001)
+    # 加载，模型
+    if os.path.exists("models/work3.pth"):
+        model.load_state_dict(torch.load("models/work3.pth"))
+    epochs = 20
+    optimizer = optim.SGD(model.parameters(), lr=0.0001, momentum=0.9, weight_decay=0.0001)
     scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
     loss_fn = nn.CrossEntropyLoss()
 
