@@ -3,7 +3,7 @@ import os
 import torch
 import tqdm
 from torch import optim, nn
-from torch.optim.lr_scheduler import StepLR
+from torch.optim.lr_scheduler import StepLR, ReduceLROnPlateau, CosineAnnealingLR
 from torch.utils.tensorboard import SummaryWriter
 from matplotlib import pyplot as plt
 import numpy as np
@@ -44,11 +44,29 @@ def Run18(name="res_net_18"):
     model = ResNetModel(number_cls=1000).to(dev)
     model.train()
     # 加载，模型
-    if os.path.exists("models/work3.pth"):
-        model.load_state_dict(torch.load("models/work3.pth"))
-    epochs = 20
-    optimizer = optim.SGD(model.parameters(), lr=0.0001, momentum=0.9, weight_decay=0.0001)
-    scheduler = StepLR(optimizer, step_size=1, gamma=0.7)
+    # if os.path.exists("models/work3.pth"):
+    #     model.load_state_dict(torch.load("models/work3.pth"))
+    epochs = 150
+    optimizer = optim.SGD(model.parameters(), lr=0.001, momentum=0.9, weight_decay=0.0001)
+
+    # 定义 Warmup 逻辑（前 10 个 epoch 逐步增大学习率）
+    def warmup(epoch):
+        if epoch < 10:
+            return epoch / 10  # 逐步增加到 1 倍初始 lr
+        else:
+            return 1
+
+    # 先使用 Warmup
+    warmup_scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warmup)
+
+    # 在 Warmup 之后，切换到 CosineAnnealingLR
+    cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=50, eta_min=1e-6)
+
+    # 组合调度器
+    scheduler = torch.optim.lr_scheduler.SequentialLR(
+        optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[10]
+    )
+
     loss_fn = nn.CrossEntropyLoss()
 
     train_loader, test_loader = load_imagenet_data()
