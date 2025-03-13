@@ -51,28 +51,16 @@ def Run18(name="res_net_18"):
     #     model.load_state_dict(torch.load("models/work3.pth"))
     epochs = 150
     warmup_epochs = 10
-    base_lr = 0.01  # ResNet 论文的设定（适用于 Batch Size=256）
+    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
     batch_size = 128  # 修改成你实际的 Batch Size
     adjusted_lr = base_lr * (batch_size / 256)  # 按比例调整学习率
 
-    optimizer = optim.SGD(model.parameters(), lr=adjusted_lr, momentum=0.9, weight_decay=1e-4)
+    # 优化器（SGD + Momentum）
+    optimizer = optim.SGD(model.parameters(), lr=adjusted_lr, momentum=0.9, weight_decay=1e-4 )
 
-    # Warmup 逻辑（前 10 epoch 线性增加学习率）
-    def warmup(epoch):
-        if epoch < warmup_epochs:
-            return (epoch + 1) / warmup_epochs  # 线性增长
-        else:
-            return 1  # 过了 warmup 阶段，恢复正常 lr
+    # StepLR 代替 Cosine Annealing
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90], gamma=0.1)
 
-    # 余弦退火学习率调度器
-    cosine_scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=50, eta_min=1e-6)
-
-    # 组合调度器（前 10 epoch 使用 Warmup，之后用 Cosine Annealing）
-    scheduler = torch.optim.lr_scheduler.SequentialLR(
-        optimizer,
-        schedulers=[torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda=warmup), cosine_scheduler],
-        milestones=[warmup_epochs]
-    )
     loss_fn = nn.CrossEntropyLoss()
 
     train_loader, test_loader = load_imagenet_data()
@@ -96,6 +84,7 @@ def Run18(name="res_net_18"):
             out = model(img)
             loss = loss_fn(out, label)
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             optimizer.step()
 
             loss_list.append(loss.item())
@@ -118,12 +107,28 @@ def Run18(name="res_net_18"):
 
         # 更新学习率
         scheduler.step()
+         # 保存模型（在 30, 60, 90 轮次）
+        if epoch in [30, 60, 90,120,150]:
+            checkpoint_path = f"resnet34_epoch{epoch}.pth"
+            torch.save({
+                "epoch": epoch,
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "loss": test_loss,
+                "accuracy": accuracy
+            }, checkpoint_path)
+            print(f"Model saved at epoch {epoch}: {checkpoint_path}")
+
+            # 记录到 TensorBoard
+            writer.add_scalar("Checkpoint/Epoch", epoch, epoch)
+            writer.add_scalar("Checkpoint/Accuracy", accuracy, epoch)
+            writer.add_scalar("Checkpoint/Loss", test_loss, epoch)
 
     writer.close()
 
     # 训练结束后保存模型
     os.makedirs("models", exist_ok=True)
-    torch.save(model.state_dict(), "models/work3.pth")
+    torch.save(model.state_dict(), "models/resnet_34.pth")
 
     # 保存 loss 和 accuracy 数据
     with open(f"models/{name}_loss.json", "w") as loss_json_file:
