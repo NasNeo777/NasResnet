@@ -34,7 +34,7 @@ def evaluate(model, test_loader, device, loss_fn):
     return accuracy, avg_loss
 
 
-def Run18(name="res_net_18"):
+def Run18(name="res_net_34"):
     seed = 777
     print("Random Seed: ", seed)
     torch.manual_seed(seed)
