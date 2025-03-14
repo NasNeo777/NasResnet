@@ -50,7 +50,6 @@ def Run18(name="res_net_18"):
     # if os.path.exists("models/work3.pth"):
     #     model.load_state_dict(torch.load("models/work3.pth"))
     epochs = 150
-    warmup_epochs = 10
     base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
 
     # 优化器（SGD + Momentum）
