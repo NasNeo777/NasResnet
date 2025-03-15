@@ -28,7 +28,7 @@ class ResNetModel(nn.Module):
         self.adv = nn.AdaptiveAvgPool2d((1, 1))
 
         self.fc = nn.Sequential(
-            nn.Dropout(0.5),
+            nn.Dropout(0.3),
             nn.Linear(512, number_cls)
         )
 
