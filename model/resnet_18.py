@@ -4,6 +4,7 @@ from torch import nn
 from model.common import BasicBlock
 from torchinfo import summary
 
+
 class ResNetModel(nn.Module):
     def __init__(self, number_cls=10, layers=None):
         super(ResNetModel, self).__init__()
@@ -25,7 +26,11 @@ class ResNetModel(nn.Module):
         self.conv_4x = self._build_layer(128, 256, repeat=layers[2])
         self.conv_5x = self._build_layer(256, 512, repeat=layers[3])
         self.adv = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(512, self.number_cls)
+
+        self.fc = nn.Sequential(
+            nn.Dropout(0.5),
+            nn.Linear(512, number_cls)
+        )
 
     def forward(self, x):
         out = self.conv1(x)
@@ -58,7 +63,7 @@ class ResNetModel(nn.Module):
 
 if __name__ == '__main__':
     img = torch.randn((3, 3, 224, 224))
-    model = ResNetModel( )
+    model = ResNetModel()
     model.train()
     out = model(img)
     print(out.size())
