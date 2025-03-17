@@ -53,7 +53,7 @@ def Run18(name="res_net_34"):
     base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
 
     # 优化器（SGD + Momentum）
-    optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=5e-4)
+    optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
     scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90], gamma=0.1)

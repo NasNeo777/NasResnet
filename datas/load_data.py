@@ -224,24 +224,23 @@ def load_imagenet100_data(batch_size=64, resize=(224, 224), data_dir='/root/auto
     return trainloader, valloader
 
 
-def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet/train', val_split=0.05):
+def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet', val_split=0.05):
     # 定义数据预处理
     transform = transforms.Compose([
         transforms.RandomResizedCrop(resize),
         transforms.RandomHorizontalFlip(),
-        transforms.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.4, hue=0.2),
+        transforms.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.4, hue=0.1),
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
-
-    full_dataset = torchvision.datasets.ImageFolder(root=f'{data_dir}', transform=transform)
-
-    # 计算验证集大小
-    val_size = int(len(full_dataset) * val_split)
-    train_size = len(full_dataset) - val_size
-
-    # 先打乱并分割数据集为训练集和验证集
-    trainset, valset = random_split(full_dataset, [train_size, val_size])
+    test_transform = transforms.Compose([
+        transforms.Resize(256),  # 调整短边 256
+        transforms.CenterCrop(224),  # 居中裁剪 224×224
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])  # ImageNet 归一化
+    ])
+    trainset = torchvision.datasets.ImageFolder(root=f'{data_dir}/train', transform=transform)
+    valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/val', transform=test_transform)
 
     # 创建数据加载器
     trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True, num_workers=4)
