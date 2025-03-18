@@ -47,16 +47,17 @@ def Run18(name="res_net_34"):
     model = ResNetModel(number_cls=1000).to(dev)
     model.train()
     # 加载，模型
-    # if os.path.exists("models/work3.pth"):
-    #     model.load_state_dict(torch.load("models/work3.pth"))
+    checkpoint_path = f"resnet34_epoch{60}.pth"
+    if os.path.exists(checkpoint_path):
+        model.load_state_dict(torch.load(checkpoint_path)["model_state_dict"])
     epochs = 150
-    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
-
+    base_lr = 0.001  # ResNet 论文的设定（适用于 Batch Size=256）
+    model = model.to(dev)
     # 优化器（SGD + Momentum）
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[20, 30, 50, 60, 70], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[10, 30, 50, 70, 90], gamma=0.1)
 
     loss_fn = nn.CrossEntropyLoss()
 
@@ -104,8 +105,8 @@ def Run18(name="res_net_34"):
 
         # 更新学习率
         scheduler.step()
-        # 保存模型（在 30, 60, 90 轮次）
-        if epoch in [30, 60, 90, 120, 150]:
+        #
+        if epoch in [20, 30, 50, 60, 70]:
             checkpoint_path = f"resnet34_epoch{epoch}.pth"
             torch.save({
                 "epoch": epoch,
