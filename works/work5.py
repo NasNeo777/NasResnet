@@ -49,7 +49,7 @@ def Run18(name="res_net_34"):
     # 加载，模型
     checkpoint_path = f"resnet34_epoch{60}.pth"
     if os.path.exists(checkpoint_path):
-        model.load_state_dict(torch.load(checkpoint_path)["model_state_dict"])
+        model.load_state_dict(torch.load(checkpoint_path,weights_only=True)["model_state_dict"])
     epochs = 150
     base_lr = 0.001  # ResNet 论文的设定（适用于 Batch Size=256）
     model = model.to(dev)
