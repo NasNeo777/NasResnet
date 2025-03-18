@@ -51,13 +51,13 @@ def Run18(name="res_net_34"):
     if os.path.exists(checkpoint_path):
         model.load_state_dict(torch.load(checkpoint_path,weights_only=True)["model_state_dict"])
     epochs = 150
-    base_lr = 0.001  # ResNet 论文的设定（适用于 Batch Size=256）
+    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
     model = model.to(dev)
     # 优化器（SGD + Momentum）
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[10, 30, 50, 70, 90], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[20, 40, 50, 60, 70], gamma=0.1)
 
     loss_fn = nn.CrossEntropyLoss()
 
