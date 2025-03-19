@@ -1,5 +1,7 @@
 import json
 import os
+import time
+
 import torch
 import tqdm
 from torch import optim, nn
@@ -64,7 +66,7 @@ def Run18(name="res_net_34"):
     train_loader, test_loader = load_imagenet_data()
 
     # TensorBoard 记录器
-    writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}")
+    writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}{time.time()}")
 
     loss_list = []
     accuracy_list = []
