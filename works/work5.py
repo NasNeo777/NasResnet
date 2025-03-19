@@ -84,7 +84,7 @@ def Run18(name="res_net_34"):
             out = model(img)
             loss = loss_fn(out, label)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=3.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
             optimizer.step()
 
             loss_list.append(loss.item())
