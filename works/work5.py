@@ -79,7 +79,8 @@ def Run18(name="res_net_34"):
     writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}{time.time()}")
 
     loss_list = []
-    accuracy_list = []
+    accuracy1_list = []
+    accuracy5_list = []
     test_loss_list = []
 
     for epoch in range(epochs):
@@ -104,16 +105,17 @@ def Run18(name="res_net_34"):
             # 记录 loss 到 TensorBoard
             writer.add_scalar("Train/Loss", loss.item(), epoch * len(train_loader) + step)
 
-        accuracy1, accuracy5, test_loss = evaluate(model, test_loader, dev, loss_fn)
-        accuracy_list.append(accuracy1)
+        top1_accuracy, top5_accuracy, test_loss = evaluate(model, test_loader, dev, loss_fn)
+        accuracy1_list.append(top1_accuracy)
+        accuracy5_list.append(top5_accuracy)
         test_loss_list.append(test_loss)
 
-        print(
-            f"Epoch {epoch + 1}: Test Accuracy 1: {accuracy1 * 100:.2f}% | Test Accuracy 5: {accuracy5 * 100:.2f}% | Test Loss: {test_loss:.6f}")
+        print(f"Epoch {epoch + 1}: Top-1 Accuracy: {top1_accuracy * 100:.2f}% | "
+              f"Top-5 Accuracy: {top5_accuracy * 100:.2f}% | Test Loss: {test_loss:.6f}")
 
-        # 记录准确率和测试损失到 TensorBoard
-        writer.add_scalar("Test/Accuracy 1", accuracy1, epoch)
-        writer.add_scalar("Test/Accuracy 5", accuracy5, epoch)
+        # 记录到 TensorBoard
+        writer.add_scalar("Test/Top-1 Accuracy", top1_accuracy, epoch)
+        writer.add_scalar("Test/Top-5 Accuracy", top5_accuracy, epoch)
         writer.add_scalar("Test/Loss", test_loss, epoch)
         writer.add_scalar("Learning Rate", scheduler.get_last_lr()[0], epoch)
 
@@ -127,8 +129,8 @@ def Run18(name="res_net_34"):
 
             # 记录到 TensorBoard
             writer.add_scalar("Checkpoint/Epoch", epoch, epoch)
-            writer.add_scalar("Checkpoint/Accuracy 1", accuracy1, epoch)
-            writer.add_scalar("Checkpoint/Accuracy 5", accuracy5, epoch)
+            writer.add_scalar("Checkpoint/Accuracy 1", top1_accuracy, epoch)
+            writer.add_scalar("Checkpoint/Accuracy 5", top5_accuracy, epoch)
             writer.add_scalar("Checkpoint/Loss", test_loss, epoch)
 
     writer.close()
@@ -140,8 +142,10 @@ def Run18(name="res_net_34"):
     # 保存 loss 和 accuracy 数据
     with open(f"models/{name}_loss.json", "w") as loss_json_file:
         json.dump(loss_list, loss_json_file, indent=4)
-    with open(f"models/{name}_acc.json", "w") as acc_json_file:
-        json.dump(accuracy_list, acc_json_file, indent=4)
+    with open(f"models/{name}_acc1.json", "w") as acc_json_file1:
+        json.dump(accuracy1_list, acc_json_file1, indent=4)
+    with open(f"models/{name}_acc5.json", "w") as acc_json_file5:
+        json.dump(accuracy5_list, acc_json_file5, indent=4)
     with open(f"models/{name}_test_loss.json", "w") as test_loss_json_file:
         json.dump(test_loss_list, test_loss_json_file, indent=4)
 
