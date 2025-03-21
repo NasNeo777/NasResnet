@@ -120,7 +120,7 @@ def Run18(name="res_net_34"):
         # 更新学习率
         scheduler.step()
         #
-        if epoch in [20, 30, 50, 60, 70]:
+        if epoch in [20, 30, 40, 60, 80]:
             checkpoint_path = f"resnet34_epoch{epoch}.pth"
             torch.save(model.state_dict(), checkpoint_path)
             print(f"Model saved at epoch {epoch}: {checkpoint_path}")
