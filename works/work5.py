@@ -17,7 +17,8 @@ from model.resnet_18 import ResNetModel
 
 def evaluate(model, test_loader, device, loss_fn):
     model.eval()
-    correct = 0
+    correct_top1 = 0
+    correct_top5 = 0
     total = 0
     test_loss = 0
 
@@ -27,13 +28,22 @@ def evaluate(model, test_loader, device, loss_fn):
             outputs = model(imgs)
             loss = loss_fn(outputs, labels)
             test_loss += loss.item()
-            _, predicted = torch.max(outputs, 1)
-            correct += (predicted == labels).sum().item()
+
+            # 计算 Top-1 和 Top-5 准确率
+            _, predicted_top1 = torch.max(outputs, 1)
+            _, predicted_top5 = torch.topk(outputs, 5, dim=1)  # 取前 5 个预测结果
+
+            correct_top1 += (predicted_top1 == labels).sum().item()
+            correct_top5 += sum([labels[i] in predicted_top5[i] for i in range(labels.size(0))])
+
             total += labels.size(0)
 
-    accuracy = correct / total
+    top1_accuracy = correct_top1 / total
+    top5_accuracy = correct_top5 / total
     avg_loss = test_loss / len(test_loader)
-    return accuracy, avg_loss
+
+    print(f"Test Accuracy: Top-1: {top1_accuracy * 100:.2f}%, Top-5: {top5_accuracy * 100:.2f}%")
+    return top1_accuracy, top5_accuracy, avg_loss
 
 
 def Run18(name="res_net_34"):
@@ -59,7 +69,7 @@ def Run18(name="res_net_34"):
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[20, 30, 40, 50, 60], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[20, 30, 40, 60, 80], gamma=0.1)
 
     loss_fn = nn.CrossEntropyLoss()
 
@@ -94,14 +104,16 @@ def Run18(name="res_net_34"):
             # 记录 loss 到 TensorBoard
             writer.add_scalar("Train/Loss", loss.item(), epoch * len(train_loader) + step)
 
-        accuracy, test_loss = evaluate(model, test_loader, dev, loss_fn)
-        accuracy_list.append(accuracy)
+        accuracy1, accuracy5, test_loss = evaluate(model, test_loader, dev, loss_fn)
+        accuracy_list.append(accuracy1)
         test_loss_list.append(test_loss)
 
-        print(f"Epoch {epoch + 1}: Test Accuracy: {accuracy * 100:.2f}% | Test Loss: {test_loss:.6f}")
+        print(
+            f"Epoch {epoch + 1}: Test Accuracy 1: {accuracy1 * 100:.2f}% | Test Accuracy 5: {accuracy5 * 100:.2f}% | Test Loss: {test_loss:.6f}")
 
         # 记录准确率和测试损失到 TensorBoard
-        writer.add_scalar("Test/Accuracy", accuracy, epoch)
+        writer.add_scalar("Test/Accuracy 1", accuracy1, epoch)
+        writer.add_scalar("Test/Accuracy 5", accuracy5, epoch)
         writer.add_scalar("Test/Loss", test_loss, epoch)
         writer.add_scalar("Learning Rate", scheduler.get_last_lr()[0], epoch)
 
@@ -110,18 +122,13 @@ def Run18(name="res_net_34"):
         #
         if epoch in [20, 30, 50, 60, 70]:
             checkpoint_path = f"resnet34_epoch{epoch}.pth"
-            torch.save({
-                "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "loss": test_loss,
-                "accuracy": accuracy
-            }, checkpoint_path)
+            torch.save(model.state_dict(), checkpoint_path)
             print(f"Model saved at epoch {epoch}: {checkpoint_path}")
 
             # 记录到 TensorBoard
             writer.add_scalar("Checkpoint/Epoch", epoch, epoch)
-            writer.add_scalar("Checkpoint/Accuracy", accuracy, epoch)
+            writer.add_scalar("Checkpoint/Accuracy 1", accuracy1, epoch)
+            writer.add_scalar("Checkpoint/Accuracy 5", accuracy5, epoch)
             writer.add_scalar("Checkpoint/Loss", test_loss, epoch)
 
     writer.close()
