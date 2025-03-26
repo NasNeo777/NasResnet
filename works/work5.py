@@ -75,7 +75,7 @@ def Run18(name="res_net_34"):
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90, 100, 110], gamma=0.1)
 
     loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)
 
@@ -128,7 +128,7 @@ def Run18(name="res_net_34"):
         # 更新学习率
         scheduler.step()
         #
-        if epoch in [30, 60, 90]:
+        if epoch in [30, 60, 90, 100, 110]:
             checkpoint_path = f"resnet34_epoch{epoch}.pth"
             torch.save(model.state_dict(), checkpoint_path)
             print(f"Model saved at epoch {epoch}: {checkpoint_path}")
