@@ -13,8 +13,10 @@ import random
 from config.nas_dev import getDev
 from datas.load_data import load_imagenet_data
 from model.resnet_18 import ResNetModel
-
-
+from timm.data.mixup import Mixup
+mixup_fn = Mixup(
+    mixup_alpha=0.2, cutmix_alpha=1.0, cutmix_minmax=None, prob=1.0, switch_prob=0.5, mode="batch", label_smoothing=0.1
+)
 def evaluate(model, test_loader, device, loss_fn):
     model.eval()
     correct_top1 = 0
@@ -90,7 +92,7 @@ def Run18(name="res_net_34"):
         for step, datas in enumerate(datas_loader):
             img, label = datas
             img, label = img.to(dev), label.to(dev)
-
+            img, label = mixup_fn(img, label)  # 直接在数据加载时应用 Mixup / CutMix
             optimizer.zero_grad()
             out = model(img)
             loss = loss_fn(out, label)

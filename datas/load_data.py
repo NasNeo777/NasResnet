@@ -5,7 +5,7 @@ import torchvision
 from torch.utils.data import random_split
 from torchvision import transforms
 from PIL import Image
-
+from torchvision.transforms.autoaugment import AutoAugment, AutoAugmentPolicy
 
 class ImageNetValDataset(Dataset):
     def __init__(self, val_dir, meta_path, transform=None):
@@ -230,8 +230,10 @@ def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl
         transforms.RandomResizedCrop(resize),
         transforms.RandomHorizontalFlip(),
         transforms.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.4, hue=0.1),
+        AutoAugment(policy=AutoAugmentPolicy.ImageNet),  # 增强策略
         transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        transforms.RandomErasing(p=0.25, scale=(0.02, 0.33), ratio=(0.3, 3.3), value=0)  # 加入随机擦除
     ])
     test_transform = transforms.Compose([
         transforms.Resize(256),  # 调整短边 256
