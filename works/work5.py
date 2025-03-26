@@ -93,11 +93,12 @@ def Run18(name="res_net_34"):
         model.train()
         mixup_alpha = max(0, 0.2 * (1 - epoch / 50))
         cutmix_alpha = max(0, 1.0 * (1 - epoch / 50))
+        prob = max(0, 0.5 * (1 - epoch / 50))
 
         mixup_fn = Mixup(
             mixup_alpha=mixup_alpha,
             cutmix_alpha=cutmix_alpha,
-            prob=0.5,
+            prob=prob,
             switch_prob=0.5,
             mode="batch",
             label_smoothing=0.1
