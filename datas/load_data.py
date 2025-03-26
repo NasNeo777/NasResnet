@@ -224,7 +224,7 @@ def load_imagenet100_data(batch_size=64, resize=(224, 224), data_dir='/root/auto
     return trainloader, valloader
 
 
-def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet', val_split=0.05):
+def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl-tmp/imagenet' ):
     # 定义数据预处理
     transform = transforms.Compose([
         transforms.RandomResizedCrop(resize),

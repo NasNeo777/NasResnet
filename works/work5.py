@@ -76,7 +76,7 @@ def Run18(name="res_net_34"):
     # StepLR 代替 Cosine Annealing
     scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90], gamma=0.1)
 
-    loss_fn = nn.CrossEntropyLoss()
+    loss_fn = nn.CrossEntropyLoss(label_smoothing=0.1)
 
     train_loader, test_loader = load_imagenet_data()
 
