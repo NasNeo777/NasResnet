@@ -93,7 +93,7 @@ def Run18(name="res_net_34"):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
         epoch_loss = 0
 
-        scaler = torch.cuda.amp.GradScaler()  # 在epoch循环之前定义一次即可
+        scaler = torch.amp.GradScaler('cuda')
 
         for step, datas in enumerate(datas_loader):
             img, label = datas
@@ -103,7 +103,7 @@ def Run18(name="res_net_34"):
             optimizer.zero_grad()
 
             # 使用FP16混合精度训练
-            with torch.cuda.amp.autocast():
+            with torch.amp.autocast('cuda'):
                 out = model(img)
                 loss = loss_fn(out, label)
 
