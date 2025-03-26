@@ -246,8 +246,8 @@ def load_imagenet_data(batch_size=256, resize=(224, 224), data_dir='/root/autodl
     valset = torchvision.datasets.ImageFolder(root=f'{data_dir}/val', transform=test_transform)
 
     # 创建数据加载器
-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True, num_workers=4)
-    valloader = torch.utils.data.DataLoader(valset, batch_size=batch_size, shuffle=False, num_workers=4)
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True, num_workers=8)
+    valloader = torch.utils.data.DataLoader(valset, batch_size=batch_size, shuffle=False, num_workers=8)
 
     return trainloader, valloader
 
