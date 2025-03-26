@@ -16,7 +16,8 @@ from model.resnet_18 import ResNetModel
 from timm.data.mixup import Mixup
 
 mixup_fn = Mixup(
-    mixup_alpha=0.2, cutmix_alpha=1.0, cutmix_minmax=None, prob=1.0, switch_prob=0.5, mode="batch", label_smoothing=0.1
+    mixup_alpha=0.2, cutmix_alpha=1.0, prob=0.5, switch_prob=0.7,
+    mode="batch", label_smoothing=0.1
 )
 
 
@@ -92,22 +93,34 @@ def Run18(name="res_net_34"):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
         epoch_loss = 0
 
+        scaler = torch.cuda.amp.GradScaler()  # 在epoch循环之前定义一次即可
+
         for step, datas in enumerate(datas_loader):
             img, label = datas
             img, label = img.to(dev), label.to(dev)
-            img, label = mixup_fn(img, label)  # 直接在数据加载时应用 Mixup / CutMix
+            img, label = mixup_fn(img, label)  # Mixup / CutMix增强
+
             optimizer.zero_grad()
-            out = model(img)
-            loss = loss_fn(out, label)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=3.0)
-            optimizer.step()
+
+            # 使用FP16混合精度训练
+            with torch.cuda.amp.autocast():
+                out = model(img)
+                loss = loss_fn(out, label)
+
+            scaler.scale(loss).backward()
+
+            # 如果需要梯度裁剪，放在scaler.step之前
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+
+            scaler.step(optimizer)
+            scaler.update()
 
             loss_list.append(loss.item())
             epoch_loss += loss.item()
             datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
 
-            # 记录 loss 到 TensorBoard
+            # TensorBoard记录
             writer.add_scalar("Train/Loss", loss.item(), epoch * len(train_loader) + step)
 
         top1_accuracy, top5_accuracy, test_loss = evaluate(model, test_loader, dev, loss_fn)
