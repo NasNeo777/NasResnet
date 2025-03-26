@@ -16,9 +16,10 @@ from model.resnet_18 import ResNetModel
 from timm.data.mixup import Mixup
 
 mixup_fn = Mixup(
-    mixup_alpha=0.2, cutmix_alpha=1.0, prob=0.5, switch_prob=0.7,
+    mixup_alpha=0.2, cutmix_alpha=1.0, prob=0.5, switch_prob=0.5,
     mode="batch", label_smoothing=0.1
 )
+
 
 
 def evaluate(model, test_loader, device, loss_fn):
