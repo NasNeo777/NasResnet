@@ -14,9 +14,12 @@ from config.nas_dev import getDev
 from datas.load_data import load_imagenet_data
 from model.resnet_18 import ResNetModel
 from timm.data.mixup import Mixup
+
 mixup_fn = Mixup(
     mixup_alpha=0.2, cutmix_alpha=1.0, cutmix_minmax=None, prob=1.0, switch_prob=0.5, mode="batch", label_smoothing=0.1
 )
+
+
 def evaluate(model, test_loader, device, loss_fn):
     model.eval()
     correct_top1 = 0
@@ -71,7 +74,7 @@ def Run18(name="res_net_34"):
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
 
     # StepLR 代替 Cosine Annealing
-    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[25, 40, 50, 60], gamma=0.1)
+    scheduler = torch.optim.lr_scheduler.MultiStepLR(optimizer, milestones=[30, 60, 90], gamma=0.1)
 
     loss_fn = nn.CrossEntropyLoss()
 
@@ -124,7 +127,7 @@ def Run18(name="res_net_34"):
         # 更新学习率
         scheduler.step()
         #
-        if epoch in [25, 40, 50, 60, 80]:
+        if epoch in [30, 60, 90]:
             checkpoint_path = f"resnet34_epoch{epoch}.pth"
             torch.save(model.state_dict(), checkpoint_path)
             print(f"Model saved at epoch {epoch}: {checkpoint_path}")
