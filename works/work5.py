@@ -55,7 +55,7 @@ def Run18(name="res_net_34"):
     random.seed(seed)
     dev = getDev()
     # model = ResNetModel(number_cls=1000, layers=[2, 2, 2, 2]).to(dev)
-    # 这里不传layers 就是resnet 34
+    # 这里不传 layers 就是 resnet 34
     model = ResNetModel(number_cls=1000).to(dev)
     model.train()
     # 加载，模型
