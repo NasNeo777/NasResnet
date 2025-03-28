@@ -13,6 +13,8 @@ class ResNetModel(nn.Module):
             18: [2, 2, 2, 2],
             34: [3, 4, 6, 3]
         }
+        if layers_name not in map.keys():
+            layers_name = 34
         layers = map[layers_name]
         self.number_cls = number_cls
 
