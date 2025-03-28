@@ -18,3 +18,9 @@
   ![top5_acc.png](img/top5_acc.png)
   ![t_loss.png](img/t_loss.png)
   ![train_loss.png](img/train_loss.png)
+
+# 执行训练
+
+```shell
+python demo.py
+```
