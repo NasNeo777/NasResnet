@@ -7,6 +7,7 @@
 - 是超过原论文的，当然，这少不了时代的进步，新技术的普及和GPT先生🧑‍🏫的功劳
 - 我给一下原论文： https://arxiv.org/abs/1512.03385   pdf下载 https://arxiv.org/pdf/1512.03385.pdf
 - 我用torch实现的版本，包括训练方法等。  https://github.com/JiJiBo/NasResnet
+- 我的权重：
 
 ## 第一步
 
@@ -14,7 +15,6 @@
 - 因为我是用的云服务器，这个平台自带数据集，所以我只要解压缩就行了。
 - 数据增强我用了 **AutoAugment**
 - 可以参考 [AutoAugment](https://github.com/tensorflow/tpu/blob/master/models/official/efficientnet/autoaugment.py)
-
 - 此外，记住，训练时和测试时的数据处理，**不要完全一致**。要不效果不好。
 
 ```python
