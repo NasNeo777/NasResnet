@@ -6,11 +6,14 @@ from collections import OrderedDict
 
 
 class ResNetModel(nn.Module):
-    def __init__(self, number_cls=1000, layers=None):
+    def __init__(self, number_cls=1000, layers_name=34):
         super(ResNetModel, self).__init__()
         # 如果不指定 layers，则使用 ResNet34 的配置 [3, 4, 6, 3]
-        if layers is None:
-            layers = [3, 4, 6, 3]
+        map = {
+            18: [2, 2, 2, 2],
+            34: [3, 4, 6, 3]
+        }
+        layers = map[layers_name]
         self.number_cls = number_cls
 
         self.conv1 = nn.Sequential(OrderedDict([
