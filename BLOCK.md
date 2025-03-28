@@ -2,7 +2,7 @@
 
 我使用 PyTorch 从零实现并成功训练了 ResNet-34 模型，在 ImageNet-1K 上达到了高于原论文的性能：
 
-- 📜 原论文结果：Top-1 准确率约 **73.3%**，Top-5 准确率约 **91.2%**  
+- 📜 原论文结果：Top-1 准确率约 **73.3%**，Top-5 准确率约 **91.2%**
 - ✅ 我的复现结果：  
   **Top-1 Accuracy：75.41%**  
   **Top-5 Accuracy：92.54%**  
@@ -21,8 +21,8 @@
 
 - 使用的是 **ImageNet 2012** 数据集，约 140G。由于我用的是带数据集的云平台，只需解压即可。
 - 数据增强方面，训练集使用了：
-  - `AutoAugment`（来自 EfficientNet 的增强策略）
-  - `RandomResizedCrop` + `HorizontalFlip` + `RandomErasing`
+    - `AutoAugment`（来自 EfficientNet 的增强策略）
+    - `RandomResizedCrop` + `HorizontalFlip` + `RandomErasing`
 - 测试集只做 `Resize` + `CenterCrop`，避免增强干扰测试精度。
 
 ```python
@@ -60,16 +60,16 @@ test_transform = transforms.Compose([
 
 为了在 ImageNet 上稳定训练 ResNet-34，我引入了大量现代技巧：
 
-| 类别 | 技术 |
-|------|------|
-| 优化器 | SGD + Momentum (0.9)，Weight Decay 1e-4 |
-| 学习率策略 | StepLR，epoch=[30, 60, 90, 100, 110] 降 LR |
-| 初始化 | Kaiming 正态初始化 |
-| 数据增强 | Mixup（前 50 epoch 生效）、AutoAugment、Random Erasing |
-| 损失函数 | CrossEntropyLoss + Label Smoothing (0.1) |
-| 梯度控制 | 梯度裁剪（`max_norm=3.0`） |
-| 复现控制 | 设置固定随机种子，确保结果一致 |
-| 训练日志 | TensorBoard 全记录，包括 loss、acc、LR、测试精度等 |
+| 类别    | 技术                                              |
+|-------|-------------------------------------------------|
+| 优化器   | SGD + Momentum (0.9)，Weight Decay 1e-4          |
+| 学习率策略 | StepLR，epoch=[30, 60, 90, 100, 110] 降 LR        |
+| 初始化   | Kaiming 正态初始化                                   |
+| 数据增强  | Mixup（前 50 epoch 生效）、AutoAugment、Random Erasing |
+| 损失函数  | CrossEntropyLoss + Label Smoothing (0.1)        |
+| 梯度控制  | 梯度裁剪（`max_norm=3.0`）                            |
+| 复现控制  | 设置固定随机种子，确保结果一致                                 |
+| 训练日志  | TensorBoard 全记录，包括 loss、acc、LR、测试精度等            |
 
 每个 epoch 大概耗时 32 分钟，约2天可得较好结果。
 
@@ -83,7 +83,8 @@ Epoch 91: Top-1 Accuracy: 75.76% | Top-5 Accuracy: 92.59% | Test Loss: 1.890238
 
 ## 写在最后
 
-训练过程中，我大量参考了原论文，同时结合 GPT 提供的建议，尝试了多种现代策略。不得不说，**读原论文 + GPT 辅助探索** 是非常高效的方式。但也要警惕 GPT 有时“犯迷糊”，关键点还得靠自己判断和实证。
+训练过程中，我大量参考了原论文，同时结合 GPT 提供的建议，尝试了多种现代策略。不得不说，**读原论文 + GPT 辅助探索**
+是非常高效的方式。但也要警惕 GPT 有时“犯迷糊”，关键点还得靠自己判断和实证。
 
 如果你也想复现 ResNet，或者在 ImageNet 上训练自己的模型，我的这份工程代码和经验总结应该能帮到你。
 
