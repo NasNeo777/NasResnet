@@ -1,8 +1,12 @@
 # 如何在imagenet 1k (2012版本) 从零训练 resnet 34
 
-### 我的代码，用torch实现的。
+### 我的代码，用torch实现的。 top 1 准确率能到达原论文的水平
 
-- https://github.com/JiJiBo/NasResnet
+- 原论文的结果是：其Top-1准确率大约为73.3%，Top-5准确率大约为91.2%。
+- 我的复现结果是：Epoch 87: Top-1 Accuracy: 75.41% | Top-5 Accuracy: 92.54% | Test Loss: 1.904041
+- 是超过原论文的，当然，这少不了时代的进步，新技术的普及和GPT先生🧑‍🏫的功劳
+- 我给一下原论文： https://arxiv.org/abs/1512.03385   pdf下载 https://arxiv.org/pdf/1512.03385.pdf
+- 我用torch实现的版本，包括训练方法等。  https://github.com/JiJiBo/NasResnet
 
 ## 第一步
 
