@@ -63,7 +63,7 @@ def Run18(name="res_net_34"):
     # if os.path.exists(checkpoint_path):
     #     model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
     epochs = 150
-    base_lr = 0.0001  # ResNet 论文的设定（适用于 Batch Size=256）
+    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
     model = model.to(dev)
     # 优化器（SGD + Momentum）
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
