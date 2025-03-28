@@ -4,6 +4,7 @@ import shutil
 
 
 #  val_dir 是 image net 1k 的val文件夹
+#  这是 网上搜到的代码
 def move_valimg(val_dir='./val', devkit_dir='./ILSVRC2012_devkit_t12'):
     """
     move valimg to correspongding folders.
