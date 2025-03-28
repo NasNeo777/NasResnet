@@ -17,3 +17,4 @@
   ![top1_acc.png](img/top1_acc.png)
   ![top5_acc.png](img/top5_acc.png)
   ![t_loss.png](img/t_loss.png)
+  ![train_loss.png](img/train_loss.png)
