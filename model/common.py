@@ -4,18 +4,18 @@ from tensorboard import summary
 
 
 class BasicBlock(nn.Module):
-    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True, relu=nn.ReLU(inplace=True)):
+    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True):
         super(BasicBlock, self).__init__()
         self.conv1 = nn.Conv2d(in_channel, out_channel, kernel_size=3, stride=stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm2d(out_channel)
         self.conv2 = nn.Conv2d(out_channel, out_channel, kernel_size=3, stride=1, padding=1, bias=False)
         self.bn2 = nn.BatchNorm2d(out_channel)
-        self.relu = relu
+        self.relu = nn.ReLU(inplace=True)  # 每个 BasicBlock 单独创建 ReLU
         self.down_sample = down_sample
         self.isShort = isShort
 
     def forward(self, x):
-        identify = x
+        identity = x
         out = self.conv1(x)
         out = self.bn1(out)
         out = self.relu(out)
@@ -23,8 +23,8 @@ class BasicBlock(nn.Module):
         out = self.bn2(out)
         if self.isShort:
             if self.down_sample:
-                identify = self.down_sample(identify)
-            out = out + identify
+                identity = self.down_sample(identity)
+            out = out + identity
         out = self.relu(out)
         return out
 
