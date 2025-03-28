@@ -2,6 +2,7 @@ import torch
 from torch import nn
 from model.common import BasicBlock
 from torchinfo import summary
+from collections import OrderedDict
 
 
 class ResNetModel(nn.Module):
@@ -11,18 +12,21 @@ class ResNetModel(nn.Module):
         if layers is None:
             layers = [3, 4, 6, 3]
         self.number_cls = number_cls
-        self.conv1 = nn.Sequential(
-            nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False),
-            nn.BatchNorm2d(64),
-            nn.ReLU(inplace=True),
-        )
-        self.conv_2x = nn.Sequential(
-            nn.MaxPool2d(kernel_size=3, stride=2, padding=1),
-            self._build_layer(64, 64, is_down_sample=False, repeat=layers[0]),
-        )
-        self.conv_3x = self._build_layer(64, 128, repeat=layers[1])
-        self.conv_4x = self._build_layer(128, 256, repeat=layers[2])
-        self.conv_5x = self._build_layer(256, 512, repeat=layers[3])
+
+        self.conv1 = nn.Sequential(OrderedDict([
+            ('conv', nn.Conv2d(3, 64, kernel_size=7, stride=2, padding=3, bias=False)),
+            ('bn', nn.BatchNorm2d(64)),
+            ('relu', nn.ReLU(inplace=True))
+        ]))
+
+        self.conv_2x = nn.Sequential(OrderedDict([
+            ('maxpool', nn.MaxPool2d(kernel_size=3, stride=2, padding=1)),
+            ('layer1', self._build_layer(64, 64, is_down_sample=False, repeat=layers[0]))
+        ]))
+
+        self.conv_3x = self._build_layer(64, 128, is_down_sample=True, repeat=layers[1])
+        self.conv_4x = self._build_layer(128, 256, is_down_sample=True, repeat=layers[2])
+        self.conv_5x = self._build_layer(256, 512, is_down_sample=True, repeat=layers[3])
         self.adv = nn.AdaptiveAvgPool2d((1, 1))
         self.fc = nn.Linear(512, number_cls)
         self._init_weights()
@@ -39,23 +43,22 @@ class ResNetModel(nn.Module):
         return out
 
     def _build_layer(self, in_channel, out_channel, is_down_sample=True, repeat=2):
-        down_sample = None
-        stride = 1
+        layers = OrderedDict()
         if is_down_sample:
-            # 降采样放在第一块
-            down_sample = nn.Sequential(
-                nn.Conv2d(in_channel, out_channel, kernel_size=1, stride=2, bias=False),
-                nn.BatchNorm2d(out_channel)
-            )
+            # 第一块可能需要降采样
+            down_sample = nn.Sequential(OrderedDict([
+                ('conv', nn.Conv2d(in_channel, out_channel, kernel_size=1, stride=2, bias=False)),
+                ('bn', nn.BatchNorm2d(out_channel))
+            ]))
             stride = 2
+        else:
+            down_sample = None
+            stride = 1
 
-        layers = []
-        # 第一个 block 可能需要降采样
-        layers.append(BasicBlock(in_channel, out_channel, stride, down_sample=down_sample))
-        # 后续 block 均为 stride=1
+        layers['block0'] = BasicBlock(in_channel, out_channel, stride, down_sample=down_sample)
         for i in range(1, repeat):
-            layers.append(BasicBlock(out_channel, out_channel, stride=1, down_sample=None))
-        return nn.Sequential(*layers)
+            layers[f'block{i}'] = BasicBlock(out_channel, out_channel, stride=1, down_sample=None)
+        return nn.Sequential(layers)
 
     def _init_weights(self):
         """对模型进行 Kaiming 初始化"""
