@@ -7,7 +7,12 @@
 - 是超过原论文的，当然，这少不了时代的进步，新技术的普及和GPT先生🧑‍🏫的功劳
 - 我给一下原论文： https://arxiv.org/abs/1512.03385   pdf下载 https://arxiv.org/pdf/1512.03385.pdf
 - 我用torch实现的版本，包括训练方法等。  https://github.com/JiJiBo/NasResnet
-- 我的权重：
+- 我的权重
+
+```word
+链接: https://pan.baidu.com/s/1d_XzEsjt16gEUcFHKQeuqQ 提取码: abot 
+--来自百度网盘超级会员v8的分享
+```
 
 ## 第一步
 
