@@ -154,6 +154,7 @@ class ResNetModel(nn.Module):
 - 还使用了**梯度裁剪**，max_norm = 3.0。
 - 学历率方面，初始是0.1，确实很大的学历率。
 - 损失函数是 **CrossEntropyLoss** ，而且我用了 label_smoothing。
+- 我还用了随机数种子，可以更好的复现结果。
 
 ```python
 import json
