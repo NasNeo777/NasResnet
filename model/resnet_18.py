@@ -52,7 +52,7 @@ class ResNetModel(nn.Module):
             )
             stride = 2
 
-        tails = [BasicBlock(out_channel, out_channel, 1, None) for _ in range((repeat - 1) * 2)]
+        tails = [BasicBlock(out_channel, out_channel, 1, None) for _ in range((repeat - 1)  )]
         return nn.Sequential(
             BasicBlock(in_channel, out_channel, stride, down_sample=down_sample),
             BasicBlock(out_channel, out_channel, 1, None),
@@ -97,5 +97,3 @@ if __name__ == '__main__':
     out = model(img)
     print(out.size())
     summary(model, input_size=(3, 3, 224, 224))
-    graph_forward = make_dot(out)
-    graph_forward.render(filename='./graph_forward', view=False, format='pdf')
