@@ -1,3 +1,11 @@
+# 环境
+
+- Python: 3.12.3 | packaged by Anaconda, Inc. | (main, May 6 2024, 19:46:43) [GCC 11.2.0]
+- Torch: 2.5.1+cu124
+- CUDA available: True
+- CUDA version: 12.4
+- NVIDIA GeForce RTX 4090
+
 # work
 
 ## work5
