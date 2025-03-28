@@ -1,9 +1,10 @@
 import torch
 import torch.nn as nn
+from tensorboard import summary
 
 
 class BasicBlock(nn.Module):
-    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True, relu=nn.ReLU()):
+    def __init__(self, in_channel, out_channel, stride=1, down_sample=None, isShort=True, relu=nn.ReLU(inplace=True)):
         super(BasicBlock, self).__init__()
         self.conv1 = nn.Conv2d(in_channel, out_channel, kernel_size=3, stride=stride, padding=1, bias=False)
         self.bn1 = nn.BatchNorm2d(out_channel)
@@ -35,3 +36,4 @@ if __name__ == '__main__':
     block.train()
     out = block(random_img)
     print(out.size())
+    summary(block, input_size=(3, 3, 224, 224))
