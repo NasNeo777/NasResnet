@@ -5,18 +5,13 @@ import time
 import torch
 import tqdm
 from torch import optim, nn
-from torch.optim.lr_scheduler import StepLR, ReduceLROnPlateau, CosineAnnealingLR
 from torch.utils.tensorboard import SummaryWriter
-from matplotlib import pyplot as plt
 import numpy as np
 import random
 from config.nas_dev import getDev
 from datas.load_data import load_imagenet_data
 from model.resnet_18 import ResNetModel
 from timm.data.mixup import Mixup
-
-
-
 
 
 def evaluate(model, test_loader, device, loss_fn):
