@@ -76,7 +76,8 @@ def Run18(name="res_net_34"):
     train_loader, test_loader = load_imagenet_data()
 
     # TensorBoard 记录器
-    writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}_time_{time.time()}")
+    time_str = time.strftime("%Y%m%d-%H%M%S")
+    writer = SummaryWriter(log_dir=f"/root/tf-logs/{name}_time_{time_str}")
 
     loss_list = []
     accuracy1_list = []
