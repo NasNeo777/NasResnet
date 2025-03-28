@@ -71,7 +71,7 @@ test_transform = transforms.Compose([
 | 复现控制 | 设置固定随机种子，确保结果一致 |
 | 训练日志 | TensorBoard 全记录，包括 loss、acc、LR、测试精度等 |
 
-每个 epoch 大概耗时 32 分钟，约一天可得较好结果。
+每个 epoch 大概耗时 32 分钟，约2天可得较好结果。
 
 最终结果如下（第 87 个 epoch）：
 
