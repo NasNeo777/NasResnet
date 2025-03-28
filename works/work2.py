@@ -88,7 +88,7 @@ def Run(isShort=True):
     if not os.path.exists("models"):
         os.makedirs("models")
 
-    # torch.save(model.state_dict(), "models/work2.pth")
+    # torch.save(model.state_dict(), "checkpoint/work2.pth")
     # 绘制参数梯度范数的直方图
     for name, p in model.named_parameters():
         if p.grad is not None:

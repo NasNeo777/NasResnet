@@ -305,17 +305,17 @@ def Run18(name="res_net_34"):
     writer.close()
 
     # 训练结束后保存模型
-    os.makedirs("models", exist_ok=True)
-    torch.save(model.state_dict(), "models/resnet_34.pth")
+    os.makedirs("checkpoint", exist_ok=True)
+    torch.save(model.state_dict(), "checkpoint/resnet_34.pth")
 
     # 保存 loss 和 accuracy 数据
-    with open(f"models/{name}_loss.json", "w") as loss_json_file:
+    with open(f"checkpoint/{name}_loss.json", "w") as loss_json_file:
         json.dump(loss_list, loss_json_file, indent=4)
-    with open(f"models/{name}_acc1.json", "w") as acc_json_file1:
+    with open(f"checkpoint/{name}_acc1.json", "w") as acc_json_file1:
         json.dump(accuracy1_list, acc_json_file1, indent=4)
-    with open(f"models/{name}_acc5.json", "w") as acc_json_file5:
+    with open(f"checkpoint/{name}_acc5.json", "w") as acc_json_file5:
         json.dump(accuracy5_list, acc_json_file5, indent=4)
-    with open(f"models/{name}_test_loss.json", "w") as test_loss_json_file:
+    with open(f"checkpoint/{name}_test_loss.json", "w") as test_loss_json_file:
         json.dump(test_loss_list, test_loss_json_file, indent=4)
 
 

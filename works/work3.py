@@ -112,7 +112,7 @@ def Run(isShort=True, relu=nn.ReLU(), name="relu"):
     plt.title("Training Loss Curve")
     plt.grid()
     plt.legend()
-    plt.savefig("models/loss_curve.png")
+    plt.savefig("checkpoint/loss_curve.png")
     plt.show()
 
     # 绘制准确率曲线
@@ -124,7 +124,7 @@ def Run(isShort=True, relu=nn.ReLU(), name="relu"):
     plt.title("Test Accuracy Curve")
     plt.grid()
     plt.legend()
-    plt.savefig("models/accuracy_curve.png")
+    plt.savefig("checkpoint/accuracy_curve.png")
     plt.show()
 
     # 绘制测试损失曲线
@@ -135,7 +135,7 @@ def Run(isShort=True, relu=nn.ReLU(), name="relu"):
     plt.title("Test Loss Curve")
     plt.grid()
     plt.legend()
-    plt.savefig("models/test_loss_curve.png")
+    plt.savefig("checkpoint/test_loss_curve.png")
     plt.show()
     with open(f"models/{name}_loss.json", "w") as loss_json_file:
         json.dump(loss_list, loss_json_file, indent=4)
