@@ -72,7 +72,7 @@ test_transform = transforms.Compose([
 
 每个 epoch 大概耗时 20 分钟，约1天多可得较好结果。
 
-最终结果如下（第 91 个 epoch）：
+最终结果如下（第 92 个 epoch）：
 
 ```text
 Epoch 92: Top-1 Accuracy: 73.06% | Top-5 Accuracy: 91.39% | Test Loss: 2.001115
