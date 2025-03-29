@@ -4,9 +4,9 @@
 
 - 📜 原论文结果：Top-1 准确率约 **73.3%**，Top-5 准确率约 **91.2%**
 - ✅ 我的复现结果：  
-  **Top-1 Accuracy：72.1%**  
-  **Top-5 Accuracy：90.88%**  
-  **Test Loss：2.056892（第 74 个 epoch）**
+  **Top-1 Accuracy：73.06%**  
+  **Top-5 Accuracy：91.39%**  
+  **Test Loss：2.001115（第 92 个 epoch）**
 
 当然，能超过原论文，少不了时代技术的进步、社区方法的积累，以及 GPT 先生🧑‍🏫 的鼎力协助。
 
@@ -75,7 +75,7 @@ test_transform = transforms.Compose([
 最终结果如下（第 91 个 epoch）：
 
 ```text
-Epoch 91: Top-1 Accuracy: 75.76% | Top-5 Accuracy: 92.59% | Test Loss: 1.890238
+Epoch 92: Top-1 Accuracy: 73.06% | Top-5 Accuracy: 91.39% | Test Loss: 2.001115
 ```
 
 ---
