@@ -45,7 +45,7 @@ def evaluate(model, test_loader, device, loss_fn):
     return top1_accuracy, top5_accuracy, avg_loss
 
 
-def Run18(name="res_net_34"):
+def Run18(name="res_net_34", reload=None):
     seed = 777
     print("Random Seed: ", seed)
     torch.manual_seed(seed)
@@ -59,10 +59,12 @@ def Run18(name="res_net_34"):
     model = ResNetModel(number_cls=1000).to(dev)
     model.train()
     # 加载，模型
-    checkpoint_path = f"resnet34_epoch{60}.pth"
-    if os.path.exists(checkpoint_path):
-        model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
     epochs = 150
+    if reload != None:
+        checkpoint_path = f"resnet34_epoch{reload}.pth"
+        if os.path.exists(checkpoint_path):
+            model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
+        epochs = (reload, 150)
     base_lr = 0.001  # ResNet 论文的设定（适用于 Batch Size=256）
     model = model.to(dev)
     # 优化器（SGD + Momentum）
@@ -113,7 +115,7 @@ def Run18(name="res_net_34"):
 
             loss_list.append(loss.item())
             epoch_loss += loss.item()
-            datas_loader.set_postfix({"Loss": f"{loss.item():.6f}"}, refresh=True)
+            datas_loader.set_postfix({"Loss": f"{loss.item():.6f}", "lr": scheduler.get_last_lr()[0]}, refresh=True)
 
             # 记录 loss 到 TensorBoard
             writer.add_scalar("Train/Loss", loss.item(), epoch * len(train_loader) + step)
