@@ -60,12 +60,13 @@ def Run18(name="res_net_34", reload=None):
     model.train()
     # 加载，模型
     epochs = 150
+    base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
     if reload != None:
         checkpoint_path = f"resnet34_epoch{reload}.pth"
         if os.path.exists(checkpoint_path):
             model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
         epochs = (reload, 150)
-    base_lr = 0.001  # ResNet 论文的设定（适用于 Batch Size=256）
+        base_lr = 0.001
     model = model.to(dev)
     # 优化器（SGD + Momentum）
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
@@ -86,7 +87,7 @@ def Run18(name="res_net_34", reload=None):
     accuracy5_list = []
     test_loss_list = []
 
-    for epoch in range(epochs):
+    for epoch in range(*epochs):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
         epoch_loss = 0
         model.train()
