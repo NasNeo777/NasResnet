@@ -166,4 +166,4 @@ def Run18(name="res_net_34", reload=None):
 
 
 if __name__ == '__main__':
-    Run18()
+    Run18(reload=60)
