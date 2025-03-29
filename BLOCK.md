@@ -13,8 +13,7 @@
 > 📄 原论文链接：[arXiv:1512.03385](https://arxiv.org/abs/1512.03385)  
 > 📥 PDF下载：[点击查看](https://arxiv.org/pdf/1512.03385.pdf)  
 > 💻 我的项目仓库：[GitHub - JiJiBo/NasResnet](https://github.com/JiJiBo/NasResnet)  
-> 🎯 模型权重：[百度网盘](https://pan.baidu.com/s/1d_XzEsjt16gEUcFHKQeuqQ) 提取码：`abot`
-
+> 🎯 模型权重：[百度网盘](https://pan.baidu.com/s/13GAA26nAvubQi2OPATlqLw) 提取码：`koaq`
 ---
 
 ## 第一步：准备数据集与增强策略
