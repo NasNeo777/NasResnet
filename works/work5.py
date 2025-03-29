@@ -65,7 +65,7 @@ def Run18(name="res_net_34", reload=None):
     if reload is not None:
         checkpoint_path = f"resnet34_epoch{reload}.pth"
         if os.path.exists(checkpoint_path):
-            model.load_state_dict(torch.load(checkpoint_path))
+            model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
             print(f"Loaded checkpoint from {checkpoint_path}")
             start_epoch = reload
             base_lr = 0.001
@@ -89,7 +89,7 @@ def Run18(name="res_net_34", reload=None):
     accuracy5_list = []
     test_loss_list = []
 
-    for epoch in range(start_epoch,epochs):
+    for epoch in range(start_epoch, epochs):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
         epoch_loss = 0
         model.train()
