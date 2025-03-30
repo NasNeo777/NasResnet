@@ -93,22 +93,22 @@ def Run18(name="res_net_34", reload=None):
         datas_loader = tqdm.tqdm(train_loader, desc=f"Epoch {epoch + 1}/{epochs}")
         epoch_loss = 0
         model.train()
-        # mixup_alpha = max(0, 0.2 * (1 - epoch / 50))
-        # cutmix_alpha = max(0, 1.0 * (1 - epoch / 50))
-        # prob = max(0, 0.5 * (1 - epoch / 50))
-        #
-        # mixup_fn = Mixup(
-        #     mixup_alpha=mixup_alpha,
-        #     cutmix_alpha=cutmix_alpha,
-        #     prob=prob,
-        #     switch_prob=0.5,
-        #     mode="batch",
-        #     label_smoothing=0.1
-        # )
+        mixup_alpha = max(0, 0.2 * (1 - epoch / 50))
+        cutmix_alpha = max(0, 1.0 * (1 - epoch / 50))
+        prob = max(0, 0.5 * (1 - epoch / 50))
+
+        mixup_fn = Mixup(
+            mixup_alpha=mixup_alpha,
+            cutmix_alpha=cutmix_alpha,
+            prob=prob,
+            switch_prob=0.5,
+            mode="batch",
+            label_smoothing=0.1
+        )
         for step, datas in enumerate(datas_loader):
             img, label = datas
             img, label = img.to(dev), label.to(dev)
-            # img, label = mixup_fn(img, label)  # 直接在数据加载时应用 Mixup / CutMix
+            img, label = mixup_fn(img, label)  # 直接在数据加载时应用 Mixup / CutMix
             optimizer.zero_grad()
             out = model(img)
             loss = loss_fn(out, label)
