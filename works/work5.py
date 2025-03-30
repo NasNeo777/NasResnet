@@ -63,6 +63,7 @@ def Run18(name="res_net_34", reload=None):
     base_lr = 0.1  # ResNet 论文的设定（适用于 Batch Size=256）
     start_epoch = 0
     if reload is not None:
+        # 比较粗糙的恢复训练
         checkpoint_path = f"resnet34_epoch{reload}.pth"
         if os.path.exists(checkpoint_path):
             model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
