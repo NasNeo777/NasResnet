@@ -68,7 +68,7 @@ def Run18(name="res_net_34", reload=None):
             model.load_state_dict(torch.load(checkpoint_path, weights_only=True))
             print(f"Loaded checkpoint from {checkpoint_path}")
             start_epoch = reload
-            base_lr = 0.001
+            base_lr = 0.00001
     model = model.to(dev)
     # 优化器（SGD + Momentum）
     optimizer = optim.SGD(model.parameters(), lr=base_lr, momentum=0.9, weight_decay=1e-4)
