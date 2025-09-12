@@ -134,7 +134,7 @@ torch==2.5.1+cu124
 torchinfo==1.8.0
 torchvision==0.20.1+cu124
 torchviz==0.0.3
-tornado==6.4.2
+tornado==6.5.1
 tqdm
 traitlets==5.14.3
 triton==3.1.0
